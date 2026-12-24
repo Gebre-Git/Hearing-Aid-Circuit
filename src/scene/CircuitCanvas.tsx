@@ -1,3 +1,4 @@
+import { Electronics } from '../models/Electronics';
 import { type ComponentRef, useLayoutEffect, useRef } from 'react';
 import { Canvas, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
@@ -44,6 +45,7 @@ export function CircuitCanvas() {
       <pointLight position={[-68, 83, -32]} intensity={15900} />
       <StudioShadow />
       <Breadboard />
+      <Electronics />
     </Canvas>
   );
 }

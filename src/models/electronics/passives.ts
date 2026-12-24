@@ -1,4 +1,4 @@
-import { CylinderGeometry, PlaneGeometry, Vector3 } from 'three';
+import { type Matrix4, CylinderGeometry, PlaneGeometry, Vector3 } from 'three';
 import {ceramicCode,resistorBands,sleeveText} from '../../utils/componentValues';
 import {frame,lead,turned,type Parts} from './geometry';
 import type {Axial,Radial} from './placement';

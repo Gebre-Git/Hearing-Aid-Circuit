@@ -1,4 +1,4 @@
-import { BufferGeometry, Color, Float32BufferAttribute, LatheGeometry, Matrix4, Vector2, Vector3, TubeGeometry, CurvePath, LineCurve3, QuadraticBezierCurve3 } from 'three';
+import { PlaneGeometry, BufferGeometry, Color, Float32BufferAttribute, LatheGeometry, Matrix4, Vector2, Vector3, TubeGeometry, CurvePath, LineCurve3, QuadraticBezierCurve3 } from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 
 export type Finish = 'metal'|'epoxy'|'enamel'|'rubber'|`ink:${string}`|`wrap:${string}`|'shadow';
@@ -57,4 +57,8 @@ export function route(points:Vector3[],radius=0.85){
 
 export function lead(parts:Parts,points:Vector3[],radius=0.225){
   parts.add(new TubeGeometry(route(points),32,radius,12,false),'metal');
+}
+
+export function shadow(parts:Parts,p:Vector3,width:number,depth:number){
+  parts.add(new PlaneGeometry(width,depth).rotateX(-Math.PI/2).translate(p.x+0.45,p.y+0.012,p.z+0.32),'shadow');
 }
