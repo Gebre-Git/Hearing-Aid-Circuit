@@ -1,0 +1,1334 @@
+{
+  "v": "1",
+  "c": [
+    {
+      "id": "c_1",
+      "type": "breadboard",
+      "x": 550,
+      "y": 310,
+      "props": {}
+    },
+    {
+      "id": "c_2",
+      "type": "lm386",
+      "x": 460,
+      "y": 310,
+      "mounted": [
+        {
+          "boardId": "c_1",
+          "holeId": "F9",
+          "pinId": "g1"
+        },
+        {
+          "boardId": "c_1",
+          "holeId": "F10",
+          "pinId": "inn"
+        },
+        {
+          "boardId": "c_1",
+          "holeId": "F11",
+          "pinId": "inp"
+        },
+        {
+          "boardId": "c_1",
+          "holeId": "F12",
+          "pinId": "gnd"
+        },
+        {
+          "boardId": "c_1",
+          "holeId": "E12",
+          "pinId": "out"
+        },
+        {
+          "boardId": "c_1",
+          "holeId": "E11",
+          "pinId": "vs"
+        },
+        {
+          "boardId": "c_1",
+          "holeId": "E10",
+          "pinId": "byp"
+        },
+        {
+          "boardId": "c_1",
+          "holeId": "E9",
+          "pinId": "g8"
+        }
+      ],
+      "props": {}
+    },
+    {
+      "id": "c_3",
+      "type": "opamp",
+      "x": 748,
+      "y": 310,
+      "mounted": [
+        {
+          "boardId": "c_1",
+          "holeId": "F25",
+          "pinId": "out1"
+        },
+        {
+          "boardId": "c_1",
+          "holeId": "F26",
+          "pinId": "n1"
+        },
+        {
+          "boardId": "c_1",
+          "holeId": "F27",
+          "pinId": "p1"
+        },
+        {
+          "boardId": "c_1",
+          "holeId": "F28",
+          "pinId": "gnd"
+        },
+        {
+          "boardId": "c_1",
+          "holeId": "E28",
+          "pinId": "p2"
+        },
+        {
+          "boardId": "c_1",
+          "holeId": "E27",
+          "pinId": "n2"
+        },
+        {
+          "boardId": "c_1",
+          "holeId": "E26",
+          "pinId": "out2"
+        },
+        {
+          "boardId": "c_1",
+          "holeId": "E25",
+          "pinId": "vcc"
+        }
+      ],
+      "props": {}
+    },
+    {
+      "id": "c_9",
+      "type": "resistor",
+      "x": 325,
+      "y": 202,
+      "rotation": 90,
+      "mounted": [
+        {
+          "boardId": "c_1",
+          "holeId": "tp_2",
+          "pinId": "p1"
+        },
+        {
+          "boardId": "c_1",
+          "holeId": "B3",
+          "pinId": "p2"
+        }
+      ],
+      "props": {
+        "resistance": 10000
+      }
+    },
+    {
+      "id": "c_13",
+      "type": "resistor",
+      "x": 216,
+      "y": 324,
+      "rotation": 90,
+      "props": {
+        "resistance": 10000
+      }
+    },
+    {
+      "id": "c_16",
+      "type": "capacitor",
+      "x": 270,
+      "y": 27,
+      "props": {
+        "capacitanceUf": 10
+      }
+    },
+    {
+      "id": "c_18",
+      "type": "resistor",
+      "x": 325,
+      "y": 400,
+      "rotation": 90,
+      "mounted": [
+        {
+          "boardId": "c_1",
+          "holeId": "H3",
+          "pinId": "p1"
+        },
+        {
+          "boardId": "c_1",
+          "holeId": "bp_2",
+          "pinId": "p2"
+        }
+      ],
+      "props": {
+        "resistance": 10000
+      }
+    },
+    {
+      "id": "c_20",
+      "type": "snd_ky038",
+      "x": 360,
+      "y": 45,
+      "props": {
+        "lvl": 0.1,
+        "th": 0.56
+      }
+    },
+    {
+      "id": "c_27",
+      "type": "capacitor",
+      "x": 352,
+      "y": 256,
+      "mounted": [
+        {
+          "boardId": "c_1",
+          "holeId": "E4",
+          "pinId": "pos"
+        },
+        {
+          "boardId": "c_1",
+          "holeId": "E5",
+          "pinId": "neg"
+        }
+      ],
+      "props": {
+        "capacitanceUf": 10
+      }
+    },
+    {
+      "id": "c_28",
+      "type": "resistor",
+      "x": 343,
+      "y": 400,
+      "rotation": 90,
+      "mounted": [
+        {
+          "boardId": "c_1",
+          "holeId": "H4",
+          "pinId": "p1"
+        },
+        {
+          "boardId": "c_1",
+          "holeId": "bp_3",
+          "pinId": "p2"
+        }
+      ],
+      "props": {
+        "resistance": 100000
+      }
+    },
+    {
+      "id": "c_30",
+      "type": "resistor",
+      "x": 702,
+      "y": 513,
+      "rotation": 180,
+      "props": {
+        "resistance": 47000
+      }
+    },
+    {
+      "id": "c_33",
+      "type": "resistor",
+      "x": 810,
+      "y": 531,
+      "rotation": 180,
+      "props": {
+        "resistance": 1000
+      }
+    },
+    {
+      "id": "c_36",
+      "type": "capacitor",
+      "x": 909,
+      "y": 306,
+      "props": {
+        "capacitanceUf": 10
+      }
+    },
+    {
+      "id": "c_39",
+      "type": "capacitor",
+      "x": 702,
+      "y": 549,
+      "props": {
+        "capacitanceUf": 10
+      }
+    },
+    {
+      "id": "c_41",
+      "type": "ceramic",
+      "x": 640,
+      "y": 301,
+      "mounted": [
+        {
+          "boardId": "c_1",
+          "holeId": "F20",
+          "pinId": "pos"
+        },
+        {
+          "boardId": "c_1",
+          "holeId": "F21",
+          "pinId": "neg"
+        }
+      ],
+      "props": {}
+    },
+    {
+      "id": "c_43",
+      "type": "resistor",
+      "x": 631,
+      "y": 400,
+      "rotation": 270,
+      "mounted": [
+        {
+          "boardId": "c_1",
+          "holeId": "bp_19",
+          "pinId": "p1"
+        },
+        {
+          "boardId": "c_1",
+          "holeId": "H20",
+          "pinId": "p2"
+        }
+      ],
+      "props": {
+        "resistance": 47000
+      }
+    },
+    {
+      "id": "c_44",
+      "type": "resistor",
+      "x": 595,
+      "y": 346,
+      "mounted": [
+        {
+          "boardId": "c_1",
+          "holeId": "G16",
+          "pinId": "p1"
+        },
+        {
+          "boardId": "c_1",
+          "holeId": "G20",
+          "pinId": "p2"
+        }
+      ],
+      "props": {
+        "resistance": 47000
+      }
+    },
+    {
+      "id": "c_45",
+      "type": "ceramic",
+      "x": 550,
+      "y": 373,
+      "mounted": [
+        {
+          "boardId": "c_1",
+          "holeId": "J15",
+          "pinId": "pos"
+        },
+        {
+          "boardId": "c_1",
+          "holeId": "J16",
+          "pinId": "neg"
+        }
+      ],
+      "props": {
+        "nf": 10
+      }
+    },
+    {
+      "id": "c_48",
+      "type": "resistor",
+      "x": 774,
+      "y": 117,
+      "rotation": 180,
+      "props": {
+        "resistance": 10000
+      }
+    },
+    {
+      "id": "c_49",
+      "type": "resistor",
+      "x": 684,
+      "y": 117,
+      "rotation": 180,
+      "props": {
+        "resistance": 10000
+      }
+    },
+    {
+      "id": "c_54",
+      "type": "capacitor",
+      "x": 729,
+      "y": 54,
+      "props": {
+        "capacitanceUf": 10
+      }
+    },
+    {
+      "id": "c_60",
+      "type": "ceramic",
+      "x": 459,
+      "y": 72,
+      "props": {}
+    },
+    {
+      "id": "c_63",
+      "type": "capacitor",
+      "x": 495,
+      "y": 81,
+      "props": {
+        "capacitanceUf": 100
+      }
+    },
+    {
+      "id": "c_64",
+      "type": "capacitor",
+      "x": 927,
+      "y": 90,
+      "props": {
+        "capacitanceUf": 100
+      }
+    },
+    {
+      "id": "c_65",
+      "type": "speaker",
+      "x": 585,
+      "y": 54,
+      "props": {}
+    },
+    {
+      "id": "c_70",
+      "type": "aa_holder",
+      "x": 117,
+      "y": 162,
+      "rotation": 90,
+      "props": {}
+    }
+  ],
+  "w": [
+    {
+      "waypoints": [
+        {
+          "x": 837,
+          "y": 184
+        },
+        {
+          "x": 837,
+          "y": 450
+        },
+        {
+          "x": 811,
+          "y": 450
+        }
+      ],
+      "id": "w_12",
+      "fromComp": "c_1",
+      "fromPin": "tn_29",
+      "toComp": "c_1",
+      "toPin": "bn_29",
+      "style": "ortho",
+      "color": "#1e293b"
+    },
+    {
+      "waypoints": [
+        {
+          "x": 315,
+          "y": 292
+        }
+      ],
+      "id": "w_14",
+      "fromComp": "c_13",
+      "fromPin": "p1",
+      "toComp": "c_1",
+      "toPin": "E3",
+      "style": "ortho",
+      "color": "#22c55e"
+    },
+    {
+      "waypoints": [
+        {
+          "x": 216,
+          "y": 459
+        },
+        {
+          "x": 307,
+          "y": 459
+        }
+      ],
+      "id": "w_15",
+      "fromComp": "c_13",
+      "fromPin": "p2",
+      "toComp": "c_1",
+      "toPin": "bn_1",
+      "style": "ortho",
+      "color": "#1e293b"
+    },
+    {
+      "waypoints": [
+        {
+          "x": 270,
+          "y": 274
+        },
+        {
+          "x": 270,
+          "y": 441
+        },
+        {
+          "x": 307,
+          "y": 441
+        }
+      ],
+      "id": "w_17",
+      "fromComp": "c_1",
+      "fromPin": "D3",
+      "toComp": "c_1",
+      "toPin": "bp_1",
+      "style": "ortho",
+      "color": "#ef4444"
+    },
+    {
+      "id": "w_24",
+      "fromComp": "c_20",
+      "fromPin": "vcc",
+      "toComp": "c_1",
+      "toPin": "tp_3",
+      "style": "ortho",
+      "color": "#ef4444"
+    },
+    {
+      "id": "w_25",
+      "fromComp": "c_20",
+      "fromPin": "gnd",
+      "toComp": "c_1",
+      "toPin": "tn_4",
+      "style": "ortho",
+      "color": "#1e293b"
+    },
+    {
+      "waypoints": [
+        {
+          "x": 387,
+          "y": 315
+        },
+        {
+          "x": 369,
+          "y": 315
+        },
+        {
+          "x": 369,
+          "y": 333
+        },
+        {
+          "x": 361,
+          "y": 333
+        }
+      ],
+      "id": "w_26",
+      "fromComp": "c_20",
+      "fromPin": "ao",
+      "toComp": "c_1",
+      "toPin": "G5",
+      "style": "ortho",
+      "color": "#22c55e"
+    },
+    {
+      "waypoints": [
+        {
+          "x": 351,
+          "y": 346
+        },
+        {
+          "x": 351,
+          "y": 360
+        },
+        {
+          "x": 757,
+          "y": 360
+        }
+      ],
+      "id": "w_29",
+      "fromComp": "c_1",
+      "fromPin": "G4",
+      "toComp": "c_1",
+      "toPin": "G27",
+      "style": "ortho",
+      "color": "#eab308"
+    },
+    {
+      "waypoints": [
+        {
+          "x": 738,
+          "y": 468
+        },
+        {
+          "x": 729,
+          "y": 468
+        },
+        {
+          "x": 729,
+          "y": 342
+        },
+        {
+          "x": 739,
+          "y": 342
+        }
+      ],
+      "id": "w_31",
+      "fromComp": "c_30",
+      "fromPin": "p1",
+      "toComp": "c_1",
+      "toPin": "G26",
+      "style": "ortho",
+      "color": "#22c55e"
+    },
+    {
+      "waypoints": [
+        {
+          "x": 666,
+          "y": 468
+        },
+        {
+          "x": 711,
+          "y": 468
+        },
+        {
+          "x": 711,
+          "y": 342
+        },
+        {
+          "x": 721,
+          "y": 342
+        }
+      ],
+      "id": "w_32",
+      "fromComp": "c_30",
+      "fromPin": "p2",
+      "toComp": "c_1",
+      "toPin": "G25",
+      "style": "ortho",
+      "color": "#a855f7"
+    },
+    {
+      "waypoints": [
+        {
+          "x": 747,
+          "y": 531
+        },
+        {
+          "x": 747,
+          "y": 369
+        },
+        {
+          "x": 739,
+          "y": 369
+        }
+      ],
+      "id": "w_34",
+      "fromComp": "c_33",
+      "fromPin": "p2",
+      "toComp": "c_1",
+      "toPin": "H26",
+      "style": "ortho",
+      "color": "#a855f7"
+    },
+    {
+      "waypoints": [
+        {
+          "x": 846,
+          "y": 378
+        },
+        {
+          "x": 811,
+          "y": 378
+        }
+      ],
+      "id": "w_35",
+      "fromComp": "c_33",
+      "fromPin": "p1",
+      "toComp": "c_1",
+      "toPin": "I30",
+      "style": "ortho",
+      "color": "#1e293b"
+    },
+    {
+      "waypoints": [
+        {
+          "x": 811,
+          "y": 342
+        }
+      ],
+      "id": "w_37",
+      "fromComp": "c_36",
+      "fromPin": "pos",
+      "toComp": "c_1",
+      "toPin": "H30",
+      "style": "ortho",
+      "color": "#22c55e"
+    },
+    {
+      "waypoints": [
+        {
+          "x": 918,
+          "y": 459
+        },
+        {
+          "x": 793,
+          "y": 459
+        }
+      ],
+      "id": "w_38",
+      "fromComp": "c_36",
+      "fromPin": "neg",
+      "toComp": "c_1",
+      "toPin": "bn_28",
+      "style": "ortho",
+      "color": "#1e293b"
+    },
+    {
+      "waypoints": [
+        {
+          "x": 693,
+          "y": 612
+        },
+        {
+          "x": 657,
+          "y": 612
+        },
+        {
+          "x": 657,
+          "y": 468
+        },
+        {
+          "x": 657,
+          "y": 450
+        },
+        {
+          "x": 675,
+          "y": 450
+        },
+        {
+          "x": 675,
+          "y": 378
+        },
+        {
+          "x": 721,
+          "y": 378
+        }
+      ],
+      "id": "w_40",
+      "fromComp": "c_39",
+      "fromPin": "pos",
+      "toComp": "c_1",
+      "toPin": "I25",
+      "style": "ortho",
+      "color": "#22c55e"
+    },
+    {
+      "waypoints": [
+        {
+          "x": 648,
+          "y": 585
+        },
+        {
+          "x": 648,
+          "y": 396
+        },
+        {
+          "x": 649,
+          "y": 378
+        }
+      ],
+      "id": "w_42",
+      "fromComp": "c_39",
+      "fromPin": "neg",
+      "toComp": "c_1",
+      "toPin": "I21",
+      "style": "ortho",
+      "color": "#eab308"
+    },
+    {
+      "waypoints": [
+        {
+          "x": 549,
+          "y": 400
+        },
+        {
+          "x": 549,
+          "y": 450
+        },
+        {
+          "x": 541,
+          "y": 450
+        }
+      ],
+      "id": "w_46",
+      "fromComp": "c_1",
+      "fromPin": "J15",
+      "toComp": "c_1",
+      "toPin": "bn_14",
+      "style": "ortho",
+      "color": "#1e293b"
+    },
+    {
+      "waypoints": [
+        {
+          "x": 559,
+          "y": 315
+        },
+        {
+          "x": 603,
+          "y": 315
+        },
+        {
+          "x": 603,
+          "y": 252
+        },
+        {
+          "x": 774,
+          "y": 252
+        }
+      ],
+      "id": "w_47",
+      "fromComp": "c_1",
+      "fromPin": "F16",
+      "toComp": "c_1",
+      "toPin": "D28",
+      "style": "ortho",
+      "color": "#eab308"
+    },
+    {
+      "waypoints": [
+        {
+          "x": 828,
+          "y": 117
+        },
+        {
+          "x": 828,
+          "y": 153
+        },
+        {
+          "x": 801,
+          "y": 153
+        },
+        {
+          "x": 801,
+          "y": 243
+        },
+        {
+          "x": 756,
+          "y": 243
+        },
+        {
+          "x": 756,
+          "y": 270
+        }
+      ],
+      "id": "w_50",
+      "fromComp": "c_48",
+      "fromPin": "p1",
+      "toComp": "c_1",
+      "toPin": "D27",
+      "style": "ortho",
+      "color": "#22c55e"
+    },
+    {
+      "waypoints": [
+        {
+          "x": 738,
+          "y": 153
+        },
+        {
+          "x": 747,
+          "y": 153
+        },
+        {
+          "x": 747,
+          "y": 216
+        },
+        {
+          "x": 739,
+          "y": 216
+        }
+      ],
+      "id": "w_51",
+      "fromComp": "c_48",
+      "fromPin": "p2",
+      "toComp": "c_1",
+      "toPin": "A26",
+      "style": "ortho",
+      "color": "#22c55e"
+    },
+    {
+      "waypoints": [
+        {
+          "x": 720,
+          "y": 207
+        },
+        {
+          "x": 729,
+          "y": 207
+        },
+        {
+          "x": 729,
+          "y": 234
+        },
+        {
+          "x": 739,
+          "y": 234
+        }
+      ],
+      "id": "w_52",
+      "fromComp": "c_49",
+      "fromPin": "p1",
+      "toComp": "c_1",
+      "toPin": "B26",
+      "style": "ortho",
+      "color": "#22c55e"
+    },
+    {
+      "waypoints": [
+        {
+          "x": 648,
+          "y": 153
+        },
+        {
+          "x": 657,
+          "y": 153
+        },
+        {
+          "x": 657,
+          "y": 432
+        },
+        {
+          "x": 667,
+          "y": 432
+        }
+      ],
+      "id": "w_53",
+      "fromComp": "c_49",
+      "fromPin": "p2",
+      "toComp": "c_1",
+      "toPin": "bp_21",
+      "style": "ortho",
+      "color": "#ef4444"
+    },
+    {
+      "waypoints": [
+        {
+          "x": 720,
+          "y": 99
+        },
+        {
+          "x": 729,
+          "y": 99
+        },
+        {
+          "x": 729,
+          "y": 198
+        },
+        {
+          "x": 747,
+          "y": 198
+        },
+        {
+          "x": 747,
+          "y": 270
+        },
+        {
+          "x": 739,
+          "y": 270
+        }
+      ],
+      "id": "w_55",
+      "fromComp": "c_54",
+      "fromPin": "pos",
+      "toComp": "c_1",
+      "toPin": "D26",
+      "style": "ortho",
+      "color": "#eab308"
+    },
+    {
+      "waypoints": [
+        {
+          "x": 774,
+          "y": 90
+        },
+        {
+          "x": 774,
+          "y": 0
+        },
+        {
+          "x": 495,
+          "y": 0
+        },
+        {
+          "x": 495,
+          "y": 360
+        },
+        {
+          "x": 469,
+          "y": 360
+        }
+      ],
+      "id": "w_56",
+      "fromComp": "c_54",
+      "fromPin": "neg",
+      "toComp": "c_1",
+      "toPin": "G11",
+      "style": "ortho",
+      "color": "#eab308"
+    },
+    {
+      "id": "w_57",
+      "fromComp": "c_1",
+      "fromPin": "G12",
+      "toComp": "c_1",
+      "toPin": "bn_11",
+      "style": "ortho",
+      "color": "#1e293b"
+    },
+    {
+      "id": "w_58",
+      "fromComp": "c_1",
+      "fromPin": "G10",
+      "toComp": "c_1",
+      "toPin": "bn_9",
+      "style": "ortho",
+      "color": "#1e293b"
+    },
+    {
+      "waypoints": [
+        {
+          "x": 477,
+          "y": 274
+        },
+        {
+          "x": 477,
+          "y": 162
+        },
+        {
+          "x": 469,
+          "y": 162
+        }
+      ],
+      "id": "w_59",
+      "fromComp": "c_1",
+      "fromPin": "D11",
+      "toComp": "c_1",
+      "toPin": "tp_10",
+      "style": "ortho",
+      "color": "#ef4444"
+    },
+    {
+      "id": "w_61",
+      "fromComp": "c_60",
+      "fromPin": "neg",
+      "toComp": "c_1",
+      "toPin": "B11",
+      "style": "ortho",
+      "color": "#ef4444"
+    },
+    {
+      "waypoints": [
+        {
+          "x": 450,
+          "y": 153
+        },
+        {
+          "x": 441,
+          "y": 153
+        },
+        {
+          "x": 433,
+          "y": 153
+        }
+      ],
+      "id": "w_62",
+      "fromComp": "c_60",
+      "fromPin": "pos",
+      "toComp": "c_1",
+      "toPin": "D9",
+      "style": "ortho",
+      "color": "#22c55e"
+    },
+    {
+      "waypoints": [
+        {
+          "x": 549,
+          "y": 306
+        },
+        {
+          "x": 504,
+          "y": 306
+        }
+      ],
+      "id": "w_66",
+      "fromComp": "c_65",
+      "fromPin": "pos",
+      "toComp": "c_1",
+      "toPin": "E13",
+      "style": "ortho",
+      "color": "#ef4444"
+    },
+    {
+      "waypoints": [
+        {
+          "x": 621,
+          "y": 180
+        },
+        {
+          "x": 631,
+          "y": 180
+        }
+      ],
+      "id": "w_67",
+      "fromComp": "c_65",
+      "fromPin": "neg",
+      "toComp": "c_1",
+      "toPin": "tn_19",
+      "style": "ortho",
+      "color": "#1e293b"
+    },
+    {
+      "waypoints": [
+        {
+          "x": 711,
+          "y": 274
+        },
+        {
+          "x": 711,
+          "y": 162
+        },
+        {
+          "x": 703,
+          "y": 162
+        }
+      ],
+      "id": "w_68",
+      "fromComp": "c_1",
+      "fromPin": "D25",
+      "toComp": "c_1",
+      "toPin": "tp_23",
+      "style": "ortho",
+      "color": "#ef4444"
+    },
+    {
+      "id": "w_69",
+      "fromComp": "c_1",
+      "fromPin": "G28",
+      "toComp": "c_1",
+      "toPin": "bn_27",
+      "style": "ortho",
+      "color": "#1e293b"
+    },
+    {
+      "waypoints": [
+        {
+          "x": 307,
+          "y": 144
+        }
+      ],
+      "id": "w_71",
+      "fromComp": "c_70",
+      "fromPin": "pos",
+      "toComp": "c_1",
+      "toPin": "tp_1",
+      "style": "ortho",
+      "color": "#ef4444"
+    },
+    {
+      "waypoints": [
+        {
+          "x": 307,
+          "y": 180
+        }
+      ],
+      "id": "w_72",
+      "fromComp": "c_70",
+      "fromPin": "neg",
+      "toComp": "c_1",
+      "toPin": "tn_1",
+      "style": "ortho",
+      "color": "#1e293b"
+    },
+    {
+      "id": "w_75",
+      "fromComp": "c_16",
+      "fromPin": "neg",
+      "toComp": "c_1",
+      "toPin": "C3",
+      "waypoints": [
+        {
+          "x": 315,
+          "y": 63
+        },
+        {
+          "x": 315,
+          "y": 234
+        },
+        {
+          "x": 315,
+          "y": 261
+        }
+      ],
+      "style": "ortho",
+      "color": "#ef4444"
+    },
+    {
+      "id": "w_76",
+      "fromComp": "c_16",
+      "fromPin": "pos",
+      "toComp": "c_1",
+      "toPin": "C2",
+      "waypoints": [
+        {
+          "x": 279,
+          "y": 63
+        },
+        {
+          "x": 279,
+          "y": 243
+        },
+        {
+          "x": 307,
+          "y": 243
+        }
+      ],
+      "style": "ortho",
+      "color": "#22c55e"
+    },
+    {
+      "id": "w_77",
+      "fromComp": "c_64",
+      "fromPin": "pos",
+      "toComp": "c_1",
+      "toPin": "C12",
+      "waypoints": [
+        {
+          "x": 918,
+          "y": 171
+        },
+        {
+          "x": 531,
+          "y": 171
+        },
+        {
+          "x": 531,
+          "y": 243
+        },
+        {
+          "x": 487,
+          "y": 243
+        }
+      ],
+      "style": "ortho",
+      "color": "#22c55e"
+    },
+    {
+      "id": "w_78",
+      "fromComp": "c_1",
+      "fromPin": "C13",
+      "toComp": "c_64",
+      "toPin": "neg",
+      "waypoints": [
+        {
+          "x": 513,
+          "y": 256
+        },
+        {
+          "x": 513,
+          "y": 153
+        },
+        {
+          "x": 936,
+          "y": 153
+        }
+      ],
+      "style": "ortho",
+      "color": "#38bdf8"
+    },
+    {
+      "id": "w_79",
+      "fromComp": "c_63",
+      "fromPin": "pos",
+      "toComp": "c_1",
+      "toPin": "A12",
+      "waypoints": [
+        {
+          "x": 486,
+          "y": 153
+        },
+        {
+          "x": 486,
+          "y": 162
+        },
+        {
+          "x": 486,
+          "y": 189
+        },
+        {
+          "x": 486,
+          "y": 207
+        }
+      ],
+      "style": "ortho",
+      "color": "#22c55e"
+    },
+    {
+      "id": "w_80",
+      "fromComp": "c_63",
+      "fromPin": "neg",
+      "toComp": "c_1",
+      "toPin": "A13",
+      "style": "ortho",
+      "color": "#38bdf8"
+    },
+    {
+      "id": "w_81",
+      "fromComp": "c_27",
+      "fromPin": "pos",
+      "toComp": "c_1",
+      "toPin": "F5",
+      "waypoints": [
+        {
+          "x": 343,
+          "y": 315
+        },
+        {
+          "x": 361,
+          "y": 315
+        }
+      ],
+      "style": "ortho",
+      "color": "#22c55e"
+    },
+    {
+      "id": "w_82",
+      "fromComp": "c_27",
+      "fromPin": "neg",
+      "toComp": "c_1",
+      "toPin": "F4",
+      "waypoints": [
+        {
+          "x": 361,
+          "y": 306
+        },
+        {
+          "x": 343,
+          "y": 306
+        }
+      ],
+      "style": "ortho",
+      "color": "#22c55e"
+    }
+  ],
+  "n": 83
+}
