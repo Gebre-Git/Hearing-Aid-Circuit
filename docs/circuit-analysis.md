@@ -111,9 +111,9 @@ Pin identifiers are taken verbatim from the JSON; no additional pins are invente
 | w_81 | c_27.pos (capacitor 10µF, E4) | c_1.F5 (breadboard, F5) | `#22c55e` | 2 |
 | w_82 | c_27.neg (capacitor 10µF, E5) | c_1.F4 (breadboard, F4) | `#22c55e` | 2 |
 
-## 5. Derived electrical nets (22 connected nets with pins)
+## 5. Derived electrical nets (21 connected nets with pins; 52 total nets)
 
-Assumes standard breadboard strip/rail continuity (§3). N1–N22 are calculated from mounted pins, wires, and internal breadboard connections; they are **inferred** from topology, not stated in the JSON.
+Assumes standard continuous breadboard strips (`A–E`, `F–J`) and rails (§3). N1–N21 are calculated by `src/utils/circuitConnectivity.ts` from mounted pins, wires, and internal breadboard connections; they are **inferred** from topology, not stated in the JSON.
 
 | Net | Connected component pins | Key breadboard holes |
 |---|---|---|
@@ -124,27 +124,26 @@ Assumes standard breadboard strip/rail continuity (§3). N1–N22 are calculated
 | N5 | c_16.pos | A2, B2, C2, D2, E2 |
 | N6 | c_3.out2, c_48.p2, c_49.p1, c_54.pos | A26, B26, C26, D26, E26 |
 | N7 | c_3.n2, c_48.p1 | A27, B27, C27, D27, E27 |
-| N8 | c_3.p2, c_44.p1 | A28, B28, C28, D28, E28, F16, G16, H16, I16 |
+| N8 | c_3.p2, c_44.p1, c_45.neg | A28, B28, C28, D28, E28, F16, G16, H16, I16, J16 |
 | N9 | c_13.p1, c_16.neg, c_18.p2, c_28.p2, c_43.p1, c_49.p2, c_9.p2 | A3, B3, C3, D3 … (35 holes) |
-| N10 | c_20.ao, c_27.pos | A4, B4, C4, D4, E4, F5, G5, H5, I5 |
-| N11 | c_27.neg, c_28.p1, c_3.p1 | A5, B5, C5, D5 … (13 holes) |
+| N10 | c_20.ao, c_27.pos | A4, B4, C4, D4, E4, F5, G5, H5, I5, J5 |
+| N11 | c_27.neg, c_28.p1, c_3.p1 | A5, B5, C5, D5 … (15 holes) |
 | N12 | c_2.g8, c_60.pos | A9, B9, C9, D9, E9 |
-| N13 | c_13.p2, c_2.gnd, c_2.inn, c_20.gnd, c_3.gnd, c_36.neg, c_45.pos, c_65.neg, c_70.neg | F10, F12, F28, G10 … (73 holes) |
-| N14 | c_2.inp, c_54.neg | F11, G11, H11, I11 |
-| N15 | c_41.pos, c_43.p2, c_44.p2 | F20, G20, H20, I20 |
-| N16 | c_39.neg, c_41.neg | F21, G21, H21, I21 |
-| N17 | c_3.out1, c_30.p2, c_39.pos | F25, G25, H25, I25 |
-| N18 | c_3.n1, c_30.p1, c_33.p2 | F26, G26, H26, I26 |
-| N19 | c_18.p1 | F3, G3, H3, I3 |
-| N20 | c_33.p1, c_36.pos | F30, G30, H30, I30 |
-| N21 | c_2.g1 | F9, G9, H9, I9 |
-| N22 | c_45.neg | J16 |
+| N13 | c_13.p2, c_2.gnd, c_2.inn, c_20.gnd, c_3.gnd, c_36.neg, c_45.pos, c_65.neg, c_70.neg | F10, F12, F15, F28 … (80 holes) |
+| N14 | c_2.inp, c_54.neg | F11, G11, H11, I11, J11 |
+| N15 | c_41.pos, c_43.p2, c_44.p2 | F20, G20, H20, I20, J20 |
+| N16 | c_39.neg, c_41.neg | F21, G21, H21, I21, J21 |
+| N17 | c_3.out1, c_30.p2, c_39.pos | F25, G25, H25, I25, J25 |
+| N18 | c_3.n1, c_30.p1, c_33.p2 | F26, G26, H26, I26, J26 |
+| N19 | c_18.p1 | F3, G3, H3, I3, J3 |
+| N20 | c_33.p1, c_36.pos | F30, G30, H30, I30, J30 |
+| N21 | c_2.g1 | F9, G9, H9, I9, J9 |
 
 Functional interpretation (**inferred**): `tp_*` + `c_2.vs`/`c_3.vcc`/`c_20.vcc`/`c_70.pos`/`c_9.p1` form the +6 V supply (N2). `tn_*` + `bn_*` (joined by `w_12`) + `c_2.gnd`/`c_2.inn`/`c_3.gnd`/`c_20.gnd`/`c_70.neg`/`c_65.neg` form ground (N13). `c_9` (10 kΩ) and `c_13` (10 kΩ) create a divider between +6 V and GND; its midpoint at column 3 is wired by `w_17` to the `bp_*` rail (N9), making `bp_*` a ~3 V mid-supply bias rail rather than a second +6 V rail. `c_20.ao` couples through `c_27` (10 µF) into op-amp half 1 (`c_3.p1`), whose feedback is `c_30` (47 kΩ) with `c_33` (1 kΩ) + `c_36` (10 µF) to ground. Op-amp half 2 drives `c_54` (10 µF) into LM386 `inp`; LM386 `out` couples via `c_63`/`c_64` (100 µF each) to `c_65` (speaker).
 
 ## 6. Breadboard placement
 
-- Physical reference: **30 columns**, rows `A–E` (upper strip), `F–J` (lower strip), four power rails `tp`, `tn`, `bp`, `bn`.
+- Physical reference: **30 columns**, rows `A–E` (upper strip), `F–J` (lower strip), four continuous 30-hole power rails `tp`, `tn`, `bp`, `bn`. Each column joins all five rows within its upper strip (`A–E`) and all five rows within its lower strip (`F–J`); e.g. `J16`, `G16`, `F16` share one terminal strip.
 - 3D coordinate convention: **millimeters (mm)**, nominal 2.54 mm hole pitch, center trough 7.62 mm (see `src/data/breadboardSpec.ts`).
 - `x`, `y` in the JSON are 2D editor coordinates in pixels, **not** millimeters; `holeId` is the authority for physical placement.
 - Observed 2D grid (editor pixels, approximate): main `A–J` holes follow `x ≈ 271 + 18·column`; rail holes follow `x ≈ 289 + 18·column` (one-column offset). Row `y` values cluster near `tp≈162`, `tn≈180`, `A≈207`, `B≈234`, `C≈243`, `D≈270`, `E≈306`, `F≈315`, `G≈342`, `H≈369`, `I≈378`, `J≈400`, `bp≈441`, `bn≈459` with ±9–18 px routing jitter.
@@ -154,16 +153,16 @@ Functional interpretation (**inferred**): `tp_*` + `c_2.vs`/`c_3.vcc`/`c_20.vcc`
 
 ## 7. Potential wiring inconsistencies
 
-1. **Floating electrolytic (`c_16`, 10 µF):** `pos` → `C2` (column 2 top strip, N5) has no other connection; `neg` → `C3` (mid-supply bias node N9). One terminal is unconnected, and its polarity is opposite to what a supply decoupling cap between +6 V and bias would require.
-2. **Floating ceramic (`c_45`, 10 nF):** `pos` → `J15` is tied to GND (`w_46`), while `neg` → `J16` (N22) has no other connection. Also uses `nf` (nF) while all other capacitors use `capacitanceUf` (µF).
+1. **Isolated terminals (4 total, confirmed by `getIsolatedPins`):** `c_16.pos` → `C2` (column 2 upper strip, N5) has no other connection while `c_16.neg` → `C3` (mid-supply bias node N9), so the 10 µF cap is single-ended and its polarity is opposite to a +6 V-to-bias decoupling cap; `c_18.p1` → `H3` (column 3 lower strip, N19) is an unconnected resistor leg while `c_18.p2` → `bp_2`; `c_2.g1` (LM386 pin 1, N21) and `c_2.byp` (pin 7, N1) are floating.
+2. **Corrected `c_45` (10 nF) connectivity:** *not* floating. `pos` → `J15` shares column 15 lower strip with `F15` and is tied to GND by `w_46` (`J15→bn_14`, N13); `J15` carries one mounted lead (`c_45.pos`) plus one jumper endpoint (`w_46`), which is normal breadboard sharing, not a component collision. `neg` → `J16` shares column 16 lower strip (`F16`, `G16`, `H16`, `I16`, `J16`) with `c_44.p1` and `c_3.p2` (N8), so `c_45` is a 10 nF capacitor from op-amp non-inverting input 2 to GND. Earlier analysis omitted the `I–J` strip link and mistakenly reported it as floating. Note also `nf` (nF) vs. `capacitanceUf` (µF) used for other capacitors.
 3. **Missing capacitance values:** `c_41` and `c_60` (ceramic) have empty `props`; `c_41` sits in the op-amp interstage feedback/coupling path (N15–N16) and `c_60` connects LM386 pin 8 to +6 V (N12–N2), so their values affect gain/frequency response.
-4. **LM386 gain pins:** `c_2.g1` (pin 1, N21) and `c_2.byp` (pin 7, N1) are floating. Pin 8 (`g8`, N12) connects to +6 V through the unspecified `c_60`. Default gain 20 is likely, but cannot be confirmed from the data.
+4. **LM386 gain pins:** `c_2.g1` (pin 1, N21) and `c_2.byp` (pin 7, N1) are floating (see item 1). Pin 8 (`g8`, N12) connects to +6 V through the unspecified `c_60`. Default gain 20 is likely, but cannot be confirmed from the data.
 5. **Double 100 µF output capacitor:** `c_63` and `c_64` are wired in parallel with the same polarity between LM386 `out` (N3) and speaker `+` (N4); likely a duplicated/redundant part.
 6. **Electrolytic polarity uncertainty:** `c_27` (10 µF) has `pos` on KY-038 `ao` (N10) and `neg` on `c_3.p1` (N11, biased near 3 V via `c_28` 100 kΩ). If the module's AO DC level is below the bias node, the capacitor is reverse-biased. `c_39` (10 µF, `pos` on `c_3.out1`, `neg` on N16) depends on `c_41` (unknown) and op-amp DC offset. `c_54` (10 µF, `pos` on `c_3.out2`, `neg` on LM386 `inp`) is consistent with a ~3 V-to-0 V drop.
 7. **Second op-amp stage topology:** `c_3.n2` (pin 6, N7) connects only to `c_3.out2` via `c_48` (10 kΩ), giving a unity-gain follower; `c_49` (10 kΩ) biases `out2` to N9 (~3 V). `c_3.p2` is fed from N15 through `c_44` (47 kΩ). Verify against the physical circuit before simulating.
 8. **Rail naming conflicts with topology:** `bp_*` ("bottom positive") is tied by red wire `w_17` to the ~3 V divider midpoint (N9), not to +6 V; `tn_*` and `bn_*` are shorted together by `w_12` (ground common). Wire colors are not reliable net indicators: red (`#ef4444`) appears on `c_60.neg` → +6 V (`w_61`), `c_16.neg` → bias (`w_75`), and `c_49.p2` → bias (`w_53`); yellow (`#eab308`) appears on `c_54.neg` → LM386 input (`w_56`) and `c_39.neg` (`w_42`); green (`#22c55e`) on `c_27.neg` (`w_82`).
 9. **Waypoint/coordinate outliers (editor artifacts):** `w_17` starts at `D3` `(270, 274)` vs. expected `x≈325` (−55 px); `w_62` ends at `D9` `(433, 153)` vs. expected `y≈270`; `w_12` starts at `tn_29` `(837, 184)` vs. expected rail `x≈811`; `w_75`/`w_14` at `C3`/`E3` `x=315` vs. `≈325`; `w_68` at `D25` `(711, 274)` vs. `≈721`. `c_70` is placed at `(117, 162)` while its wire leads terminate at `x=307`, ~190 px away. Treat `waypoints` and component `x`/`y` as editor layout hints, never as exact hole centers.
-10. **Unused pins:** KY-038 `do` (digital output) is absent; `c_2.g1`, `c_2.byp`, `c_45.neg`, `c_16.pos` are unconnected.
+10. **Unused pins:** KY-038 `do` (digital output) is absent; isolated pins are `c_16.pos`, `c_18.p1`, `c_2.g1`, `c_2.byp`.
 
 ## 8. Missing or uncertain electrical properties
 
