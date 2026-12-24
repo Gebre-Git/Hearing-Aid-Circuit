@@ -192,3 +192,22 @@ The 83 × 55 × 9.5 mm envelope excluding tabs, 1 mm backing, rail offsets,
 channel, sockets and latch details are inferred from proportions. Y=0 is the
 backing underside. Use insertionPosition(holeId) at Y=9.5 mm. The terminal
 span is eight ordinary intervals plus 7.62 mm, centered on Z=0.
+
+### Stage 3A package assumptions
+
+Only c_2 and c_3 are mounted in production. Both notches face column 1.
+The dimple identifies pin 1 at F9 and F25 respectively. The generic dual
+op-amp legend describes function only. No vendor or exact model is inferred.
+The passive examples in src/models/electronics/preview.ts are independent
+development samples with no netlist meaning. Their placement is illustrative.
+
+All dimensions below are inferred in mm. DIP bodies are approximately
+9.7 × 6.4 with 2.54 pin pitch and 7.62 between rows. Axial bodies are
+6.32 × 2.44 with 0.45 leads. Horizontal leads need at least 7.6 span.
+The gold fourth band illustrates ±5% for appearance only. No tolerance
+is specified by the JSON. The 10 and 100 µF samples use 4.9 × 9 and
+6.3 × 11.6 cans respectively. The sleeve stripe faces the negative lead.
+Vent patterns, sleeve printing and tilt are illustrative. Voltage ratings
+cannot be matched reliably to individual parts and are omitted. Only
+c_45 has a confirmed ceramic value (10 nF, code 103). Unknown ceramics
+remain unmarked. Contact shading is approximated with soft footprints.
