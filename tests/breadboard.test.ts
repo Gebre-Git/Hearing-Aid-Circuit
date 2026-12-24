@@ -1,5 +1,7 @@
+import { Mesh, Raycaster, Vector3 } from 'three';
 import { expect, it } from 'vitest';
-import { BREADBOARD_SPEC as board, insertionPosition as at } from '../src/data/breadboardSpec';
+import { BREADBOARD_SPEC as board, insertionPosition as at, SOCKET } from '../src/data/breadboardSpec';
+import { buildBreadboard } from '../src/models/breadboard/body';
 import { circuitData } from '../src/data/circuitData';
 import type { BreadboardColumn, BreadboardHoleId } from '../src/types/circuit';
 
@@ -34,7 +36,7 @@ it('places five groups of five contacts per rail, mirrored across the board', ()
   expect(at('A1').z - at('tn_1').z).toBeCloseTo(7.62);
 });
 
-it('gives all referenced IDs distinct, finite surface anchors inside the case', () => {
+function referencedHoles() {
   const ids = new Set<BreadboardHoleId>();
   for (const component of circuitData.c) {
     for (const pin of component.mounted ?? []) ids.add(pin.holeId);
@@ -43,6 +45,11 @@ it('gives all referenced IDs distinct, finite surface anchors inside the case', 
     if (wire.fromComp === 'c_1') ids.add(wire.fromPin as BreadboardHoleId);
     if (wire.toComp === 'c_1') ids.add(wire.toPin as BreadboardHoleId);
   }
+  return ids;
+}
+
+it('gives all referenced IDs distinct, finite surface anchors inside the case', () => {
+  const ids = referencedHoles();
   const anchors = new Set<string>();
   for (const id of ids) {
     const { x, y, z } = at(id);
@@ -52,4 +59,26 @@ it('gives all referenced IDs distinct, finite surface anchors inside the case', 
     anchors.add(JSON.stringify([x, z]));
   }
   expect(anchors.size).toBe(ids.size);
+});
+
+it('leaves an open path from every referenced anchor to its socket floor', () => {
+  const { plastic, metal } = buildBreadboard();
+  const meshes = [new Mesh(plastic), new Mesh(metal)];
+  const ray = new Raycaster();
+  ray.ray.direction.set(0, -1, 0);
+  for (const id of referencedHoles()) {
+    const { x, y, z } = at(id);
+    ray.ray.origin.set(x, y + 1, z);
+    expect(ray.intersectObjects(meshes)[0]?.point.y, id).toBeCloseTo(y - SOCKET.depth);
+  }
+
+  // Mid-channel, between sockets and at the first blank rail pitch.
+  for (const [point, height] of [
+    [new Vector3(0, board.topY + 1, 0), board.topY - board.channelDepth],
+    [new Vector3(0, board.topY + 1, at('A1').z), board.topY],
+    [new Vector3(at('tp_5').x + board.pitchMm, board.topY + 1, at('tp_5').z), board.topY],
+  ] as const) {
+    ray.ray.origin.copy(point);
+    expect(ray.intersectObjects(meshes)[0]?.point.y).toBeCloseTo(height);
+  }
 });
