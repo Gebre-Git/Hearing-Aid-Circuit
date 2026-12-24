@@ -101,7 +101,9 @@ export function buildBreadboard() {
   addSockets(plastic, metal);
   for (const sign of [-1, 1]) {
     const split = b.mainWidth / 2;
-    const section = (a: number, d: number, center: number, rail: boolean) => { deck(plastic, sign > 0 ? a : -d, sign > 0 ? d : -a, sign * center, rail); };
+    const section = (a: number, d: number, center: number, rail: boolean) => {
+      deck(plastic, sign > 0 ? a : -d, sign > 0 ? d : -a, sign * center, rail);
+    };
     section(b.channelWidth / 2, split - b.seam / 2, mainCenter, false);
     section(split + b.seam / 2, b.width / 2, railCenter, true);
     tab(plastic, sign * m.latchX, -b.width / 2, false);

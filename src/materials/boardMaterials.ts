@@ -23,7 +23,7 @@ function moldGrain() {
 export function boardMaterials() {
   const map = boardPrint(), bumpMap = moldGrain();
   const plastic = new MeshStandardMaterial({
-    color: '#fff6dc', vertexColors: true, roughness: 0.46, map, bumpMap, bumpScale: 0.004,
+    color: '#fff5d7', vertexColors: true, roughness: 0.39, map, bumpMap, bumpScale: 0.009,
   });
   const metal = new MeshStandardMaterial({
     color: '#b8a88c', vertexColors: true, metalness: 0.74, roughness: 0.42,

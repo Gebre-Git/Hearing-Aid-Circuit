@@ -20,11 +20,14 @@ export class Surface {
 
   face(points: Point[], start = 1, end = start) {
     const base = this.positions.length / 3;
+    const deck = points.every(point => point[1] === board.topY);
     points.forEach(([x, y, z], i) => {
       this.positions.push(x, y, z);
       const light = i < 2 ? start : end;
       this.colors.push(light, light, light);
-      this.uvs.push(0.5 + x / board.length, 0.5 - z / board.width);
+      // Keep the print off side walls and recessed interlocks.
+      if (deck) this.uvs.push(0.5 + x / board.length, 0.5 - z / board.width);
+      else this.uvs.push(0.5, 0.5);
       if (i >= 2) this.indices.push(base, base + i - 1, base + i);
     });
   }
