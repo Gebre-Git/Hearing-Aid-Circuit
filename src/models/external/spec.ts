@@ -32,6 +32,50 @@ export function batteryAnchors(transform = new Matrix4()) {
     neg: new Vector3(32, 6, -20).applyMatrix4(transform),
   } as const;
 }
+
+/** Free ends of the alternating series chain after the three inter-cell bridges. */
+export function seriesContacts() {
+  const first = cells[0],
+    last = cells[cells.length - 1];
+  if (!first || !last) throw new Error('Missing AA cells');
+  return {
+    neg: { cellIndex: 0, point: first.neg.clone() },
+    pos: { cellIndex: cells.length - 1, point: last.pos.clone() },
+  } as const;
+}
+
+/**
+ * Concealed insulated paths from the free series contacts to the fixed
+ * external output anchors, routed outside the enclosure walls clear of cells.
+ */
+export function seriesRouting(transform = new Matrix4()) {
+  const { neg: freeNeg, pos: freePos } = seriesContacts();
+  const anchor = batteryAnchors();
+  const plateX = -holder.wallX + 0.15;
+  const outerX = holder.wallX + 2.2;
+  const outerZ = holder.depth / 2 + 1.1;
+  const apply = (points: Vector3[]) => points.map((p) => p.clone().applyMatrix4(transform));
+  return {
+    neg: apply([
+      new Vector3(plateX, 9.5, freeNeg.point.z),
+      new Vector3(-outerX, 9.5, freeNeg.point.z),
+      new Vector3(-outerX, 2.6, freeNeg.point.z),
+      new Vector3(-outerX, 2.6, -outerZ),
+      new Vector3(outerX, 2.6, -outerZ),
+      new Vector3(outerX, anchor.neg.y, anchor.neg.z),
+      anchor.neg.clone(),
+    ]),
+    pos: apply([
+      new Vector3(plateX, 9.5, freePos.point.z),
+      new Vector3(-outerX, 9.5, freePos.point.z),
+      new Vector3(-outerX, 4.2, freePos.point.z),
+      new Vector3(-outerX, 4.2, outerZ),
+      new Vector3(outerX, 4.2, outerZ),
+      new Vector3(outerX, anchor.pos.y, anchor.pos.z),
+      anchor.pos.clone(),
+    ]),
+  } as const;
+}
 export function speakerAnchors(transform = new Matrix4(), diameter = speakerDiameter) {
   const terminal = (z: number) =>
     new Vector3(-17.6, 8.67, z).multiplyScalar(speakerScale(diameter)).applyMatrix4(transform);

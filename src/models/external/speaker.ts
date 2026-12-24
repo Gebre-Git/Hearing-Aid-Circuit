@@ -109,6 +109,45 @@ function basket(parts: Batch) {
   parts.add(turned(spider.reverse()), 'rubber', '#74512d');
 }
 
+/** Exact lathe profile of the moving paper cone, shared by attachment math and geometry. */
+function coneProfile(): [number, number][] {
+  const profile: [number, number][] = [
+    [13.59, 14.43],
+    [13.46, 14.61],
+    [12.97, 14.53],
+  ];
+  for (let i = 0; i <= 70; i++) {
+    const t = i / 70;
+    profile.push([12.92 - 8.8 * t, 14.5 - 5.3 * t + 0.055 * Math.cos((i * Math.PI) / 5)]);
+  }
+  profile.push([4.1, 8.95], [13.59, 14.43]);
+  return profile;
+}
+
+/** Height of the cone surface at a given radius, in speaker-local mm. */
+export function coneSurfaceY(radius: number): number {
+  const profile = coneProfile();
+  for (let i = 1; i < profile.length; i++) {
+    const a = profile[i - 1],
+      b = profile[i];
+    if (!a || !b) continue;
+    if ((radius <= a[0] && radius >= b[0]) || (radius >= a[0] && radius <= b[0])) {
+      const t = (radius - a[0]) / (b[0] - a[0]);
+      return a[1] + (b[1] - a[1]) * t;
+    }
+  }
+  throw new RangeError('Radius outside cone profile');
+}
+
+/** Braid ends sit 0.12 mm into the cone surface so the strands visibly meet the diaphragm. */
+export function braidEndpoints(): [Vector3, Vector3] {
+  const { pos, neg } = speakerAnchors();
+  return [pos.z, neg.z].map((z) => {
+    const targetZ = z * 0.54;
+    return new Vector3(-6.4, coneSurfaceY(Math.hypot(6.4, targetZ)) - 0.12, targetZ);
+  }) as [Vector3, Vector3];
+}
+
 function terminals(parts: Batch) {
   const { pos, neg } = speakerAnchors();
   parts.add(block(7.8, 1.06, 12.4, 0.26).translate(-15.3, 7.7, 0), 'polymer', '#5c3020');
@@ -116,16 +155,21 @@ function terminals(parts: Batch) {
   parts.add(block(0.58, 4.6, 2.25, 0.16).translate(-16.18, 10.51, 0), 'frame');
   parts.add(block(2.4, 0.26, 1.92, 0.1).translate(-15.21, 8.34, 0), 'frame');
   parts.add(new CylinderGeometry(0.57, 0.57, 1.67, 20).translate(-14.72, 7.81, 0), 'steel');
-  for (const point of [pos, neg]) {
+  for (const [point, end] of [
+    [pos, braidEndpoints()[0]],
+    [neg, braidEndpoints()[1]],
+  ] as const) {
     const z = point.z;
+    if (!end) throw new Error('Missing braid endpoint');
     parts.add(block(5.4, 0.44, 2.7, 0.16).translate(-16.1, 8.45, z), 'steel', '#d5d3c7');
     parts.add(new CylinderGeometry(0.87, 0.87, 1.96, 24).translate(-14.42, 7.88, z), 'steel');
     parts.add(block(3.25, 0.33, 1.68).translate(-13.1, 7.03, z), 'frame', '#bdb6aa');
+    parts.add(block(1.1, 0.18, 1.1, 0.06).translate(end.x, end.y + 0.06, end.z), 'steel', '#d79a58');
     const braid = route([
       new Vector3(-14.42, 8.72, z),
       new Vector3(-13.25, 10.4, z),
       new Vector3(-10.4, 9.6, z),
-      new Vector3(-6.4, 10.52, z * 0.54),
+      end,
     ]);
     for (const phase of [0, Math.PI]) {
       const strand = Array.from({ length: 91 }, (_, i) => {
@@ -166,16 +210,7 @@ export function addSpeaker(parts: Batch) {
 
 // Both moving meshes share the same local origin on the voice coil.
 export function movingSurfaces() {
-  const cone: [number, number][] = [
-    [13.59, 14.43],
-    [13.46, 14.61],
-    [12.97, 14.53],
-  ];
-  for (let i = 0; i <= 70; i++) {
-    const t = i / 70;
-    cone.push([12.92 - 8.8 * t, 14.5 - 5.3 * t + 0.055 * Math.cos((i * Math.PI) / 5)]);
-  }
-  cone.push([4.1, 8.95], [13.59, 14.43]);
+  const cone = coneProfile();
   const dome: [number, number][] = [
     [4.95, 9.58],
     [4.77, 9.79],

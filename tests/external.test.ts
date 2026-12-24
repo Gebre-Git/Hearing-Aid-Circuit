@@ -3,12 +3,15 @@ import { Matrix4, Vector3, Raycaster, Mesh, DoubleSide, MeshBasicMaterial } from
 import { circuitData } from '../src/data/circuitData';
 import { Parts } from '../src/models/electronics/geometry';
 import { addBattery } from '../src/models/external/battery';
-import { addSpeaker, movingSurfaces } from '../src/models/external/speaker';
+import { addSpeaker, braidEndpoints, coneSurfaceY, movingSurfaces } from '../src/models/external/speaker';
 import type { Finish } from '../src/models/external/parts';
+import { route } from '../src/models/electronics/geometry';
 import {
   cells,
   batteryAnchors,
   holder,
+  seriesContacts,
+  seriesRouting,
   speakerAnchors,
   diaphragm,
   speakerScale,
@@ -87,4 +90,56 @@ it('keeps the diaphragm at rest on +Y and both static assemblies grounded', () =
     expect(g.boundingBox?.max.y).toBeGreaterThan(0);
     expect(g.getAttribute('position').array.every(Number.isFinite)).toBe(true);
   }
+});
+
+it('routes the free series ends to the correct output anchors without entering cells', () => {
+  const free = seriesContacts();
+  expect(free.neg.cellIndex).toBe(0);
+  expect(free.pos.cellIndex).toBe(3);
+  expect(free.neg.point.x).toBeCloseTo(cells[0]?.neg.x ?? 0);
+  expect(free.pos.point.x).toBeCloseTo(cells[3]?.pos.x ?? 0);
+
+  const anchors = batteryAnchors();
+  const paths = seriesRouting();
+  expect(paths.neg[0]?.z).toBeCloseTo(cells[0]?.z ?? 0);
+  expect(paths.pos[0]?.z).toBeCloseTo(cells[3]?.z ?? 0);
+  expect(paths.neg.at(-1)?.distanceTo(anchors.neg)).toBeLessThan(1e-6);
+  expect(paths.pos.at(-1)?.distanceTo(anchors.pos)).toBeLessThan(1e-6);
+
+  const pose = new Matrix4().makeRotationY(Math.PI / 2).setPosition(12, 3, -7);
+  expect(seriesRouting(pose).pos.at(-1)?.distanceTo(batteryAnchors(pose).pos)).toBeLessThan(1e-6);
+  expect(seriesRouting(pose).neg.at(-1)?.distanceTo(batteryAnchors(pose).neg)).toBeLessThan(1e-6);
+
+  for (const path of [paths.neg, paths.pos]) {
+    const curve = route(path, 0.9);
+    for (let i = 0; i <= 60; i++) {
+      const p = curve.getPoint(i / 60);
+      for (const c of cells) {
+        const axis = c.pos.clone().sub(c.neg);
+        const length = axis.length();
+        const unit = axis.clone().divideScalar(length);
+        const rel = p.clone().sub(c.neg);
+        const t = rel.dot(unit);
+        const radial = rel.clone().addScaledVector(unit, -Math.max(0, Math.min(length, t))).length();
+        const outside = Math.max(0, -t, t - length);
+        expect(Math.hypot(outside, Math.max(0, radial - holder.cellRadius))).toBeGreaterThan(0.54);
+      }
+    }
+  }
+});
+
+it('terminates both braided conductors on the actual cone surface', () => {
+  const [posEnd, negEnd] = braidEndpoints();
+  const anchors = speakerAnchors();
+  for (const [end, lug] of [
+    [posEnd, anchors.pos],
+    [negEnd, anchors.neg],
+  ] as const) {
+    const r = Math.hypot(end.x, end.z);
+    expect(Math.abs(end.y - coneSurfaceY(r))).toBeCloseTo(0.12, 4);
+    expect(Math.abs(end.z - lug.z * 0.54)).toBeLessThan(1e-6);
+    expect(end.distanceTo(new Vector3(-14.42, 8.72, lug.z))).toBeGreaterThan(7);
+  }
+  expect(posEnd.z).toBeGreaterThan(0);
+  expect(negEnd.z).toBeLessThan(0);
 });

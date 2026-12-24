@@ -7,9 +7,9 @@ import {
   TubeGeometry,
   Vector3,
 } from 'three';
-import { turned } from '../electronics/geometry';
+import { route, turned } from '../electronics/geometry';
 import { block, type Batch } from './parts';
-import { batteryAnchors, cells, holder as h } from './spec';
+import { batteryAnchors, cells, holder as h, seriesRouting } from './spec';
 
 const black = '#1b1c21';
 function tray(parts: Batch) {
@@ -147,6 +147,16 @@ function cell(parts: Batch, { direction, center, z, pos, neg }: (typeof cells)[n
   parts.add(new TubeGeometry(new CatmullRomCurve3(coil), 160, 0.31, 10), 'steel', '#eceaec');
 }
 
+function internalRouting(parts: Batch) {
+  const paths = seriesRouting();
+  for (const [polarity, points] of Object.entries(paths)) {
+    const jacket = polarity === 'pos' ? '#38191b' : '#1d1e22';
+    parts.add(new TubeGeometry(route(points, 0.9), 96, 0.55, 10), 'rubber', jacket);
+    const lug = points[0];
+    if (lug) parts.add(new CylinderGeometry(0.95, 0.95, 0.6, 16).rotateZ(Math.PI / 2).translate(lug.x, lug.y, lug.z), 'steel', '#c5c4c3');
+  }
+}
+
 export function addBattery(parts: Batch) {
   tray(parts);
   for (const item of cells) cell(parts, item);
@@ -170,4 +180,5 @@ export function addBattery(parts: Batch) {
       p === pos ? '#cb1621' : '#101013',
     );
   }
+  internalRouting(parts);
 }
