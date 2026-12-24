@@ -64,3 +64,17 @@ export function holeToMillimeters(holeId: BreadboardHoleId) {
   const { x, z } = insertionPosition(holeId);
   return { x, z };
 }
+
+/** Square section widths and depths below the insertion plane. */
+export const SOCKET = {
+  mouth: 2.08,
+  lip: 1.88,
+  throat: 0.94,
+  lipDepth: 0.035,
+  taperDepth: 0.49,
+  wallDepth: 1.12,
+  depth: 4.8,
+  springWidth: 0.64,
+  springGap: 0.28,
+  springDepth: 1.32,
+} as const;
