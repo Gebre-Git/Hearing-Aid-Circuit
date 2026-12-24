@@ -234,3 +234,27 @@ The shared SMD footprint supports ceramic bodies, but the preview adds
 no unverified capacitor location. The screw and LED1/LED2 are separately
 named scene objects. The development camera allows extra vertical room
 for the capsule. Production framing and production parts are unchanged.
+
+### Stage 3C external devices
+
+The development composition uses Y = 0 for the ground. The holder center
+is at X = −86 mm and the speaker center at X = 78 mm, both at Z = 0.
+No external wire routes are modeled. All package dimensions are visual
+estimates. The battery reference image was unavailable during modeling,
+so the wrapper and alternating polarity follow the supplied description.
+
+- c_70 uses four 14.5 × 50.5 mm AA cells, 15.25 mm apart, in an
+  approximately 59 × 63 × 14.8 mm holder excluding ribs and exits.
+  From −Z to +Z, buttons point +X, −X, +X, −X. Three bridges illustrate
+  the specified series arrangement (4 × 1.5 V = 6 V nominal). Internal
+  routing to the right-side exits is omitted. Red pos goes to tp_1 and
+  black neg to tn_1 according to w_71/w_72.
+- c_65 is a generic inferred 40 mm round speaker, about 16 mm deep,
+  with no assumed impedance, rating or part number. The positive lug
+  corresponds to E13 and negative to tn_19 (w_66/w_67). The cone and
+  dust cap share a local +Y displacement axis and 9.2 mm rest height
+  before uniform scaling. No motion or signal behavior is implemented.
+
+The anchor helpers accept rigid local-to-world transforms. Supply the
+speaker diameter separately to scale its anchors once. The inspection
+poses and terminal positions have no effect on the circuit netlist.
