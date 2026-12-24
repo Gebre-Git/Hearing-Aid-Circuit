@@ -211,3 +211,20 @@ Vent patterns, sleeve printing and tilt are illustrative. Voltage ratings
 cannot be matched reliably to individual parts and are omitted. Only
 c_45 has a confirmed ceramic value (10 nF, code 103). Unknown ceramics
 remain unmarked. Contact shading is approximated with soft footprints.
+
+### Stage 3B microphone module
+
+With the capsule above the header and components facing the viewer, the
+close-ups read AO, G, +, DO from left to right. For c_20 these are ao
+(w_26 to G5), gnd (w_25 to tn_4), vcc (w_24 to tp_3) and do (unconnected).
+The JSON supplies no mounted holes. The development preview uses H4–H7
+as mechanical anchors only, facing J near the low-numbered end. This does
+not change the nets. The ceramic sample moves to H23–H24 for clearance.
+
+Inferred from the 2.54 mm header pitch and the supplied close-ups, in mm:
+14.6 × 34 × 1.25 PCB, 3.4 bore, 5.4 annulus OD, 0.6 square right-angle
+pins extending 6 below the board with 3.6 insertion, 9.6 × 6.65 electret
+capsule inclined about 11° from vertical, and roughly 5 × 10 × 10 trimmer.
+The prototype shows the rear obliquely. Masked traces, via positions,
+solder profiles and small package details are visual approximations only.
+No board artwork is a source of circuit connectivity or component ratings.

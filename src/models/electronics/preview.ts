@@ -24,8 +24,8 @@ export function addSamples(parts: Parts) {
     addElectrolytic(parts, { pos, neg, uf, elevation: 3, tilt, bend: 0.55 });
     shadow(parts, pos.clone().lerp(neg, 0.5), 11, 10);
   }
-  const pos = anchor('H4'),
-    neg = anchor('H5');
+  const pos = anchor('H23'),
+    neg = anchor('H24');
   addCeramic(parts, { pos, neg, nf: 10, elevation: 5.4, tilt: 0.08 });
   shadow(parts, pos.clone().lerp(neg, 0.5), 9, 5);
 }
