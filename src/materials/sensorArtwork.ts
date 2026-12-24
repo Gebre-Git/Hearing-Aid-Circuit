@@ -62,7 +62,7 @@ export function maskTexture(){
     ctx.font=`bold ${String(size)}px Arial, sans-serif`;
     ctx.fillText(text,0,0);ctx.restore();
   }
-  header.forEach(({label:text},i)=>label(text,(i-1.5)*pcb.pitch,4.45,1.02,true));
+  header.forEach(({label:text},i)=> { label(text,(i-1.5)*pcb.pitch,4.45,1.02,true); });
   for(const [x,y,name] of chips){
     ctx.strokeRect(x-0.87,y-1.56,1.74,3.12);
     label(name,x,y>20?27.95:3.18,0.95);
