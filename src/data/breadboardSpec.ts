@@ -1,51 +1,66 @@
-import type { BreadboardColumn, BreadboardHoleId, BreadboardMainRow } from '../types/circuit';
+import type { BreadboardHoleId, BreadboardMainRow, BreadboardRailRow } from '../types/circuit';
 
-/**
- * Physical reference for the future 3D scene: all world coordinates are millimeters (mm).
- * Standard 30-column solderless breadboard on a 2.54 mm (0.1 in) hole grid.
- * Rail offsets are nominal modeling conventions, not measurements of the physical board.
- */
+const pitchMm = 2.54;
+
+/** Inferred dimensions in mm. X increases with column, Z with row, Y upwards. */
 export const BREADBOARD_SPEC = {
   columns: 30,
-  pitchMm: 2.54,
-  mainRows: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'] as const,
-  railRows: ['tp', 'tn', 'bp', 'bn'] as const,
-  /** Center trough gap between rows E and F (3 pitches). */
-  troughMm: 3 * 2.54,
-  /** Distance from the nearest main row to its adjacent power rail row. */
-  railGapMm: 2 * 2.54,
-  /** Distance between the + and - rows of a power rail. */
-  railRowSpacingMm: 2.54,
+  pitchMm,
+  mainRows: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'],
+  railRows: ['tp', 'tn', 'bp', 'bn'],
+  troughMm: 3 * pitchMm,
+  railGapMm: 3 * pitchMm,
+  railRowSpacingMm: pitchMm,
+  railGroupSize: 5,
+  length: 83,
+  width: 55,
+  mainWidth: 35,
+  seam: 0.16,
+  topY: 9.5,
+  backing: 1,
+  channelWidth: 2.35,
+  channelDepth: 3.3,
 } as const;
 
-const MAIN_ROW_INDEX: Record<BreadboardMainRow, number> = {
-  A: 0, B: 1, C: 2, D: 3, E: 4,
-  F: 5, G: 6, H: 7, I: 8, J: 9,
-};
+const board = BREADBOARD_SPEC;
+const HALF_MAIN_SPAN_MM = (8 * pitchMm + board.troughMm) / 2;
 
-const HALF_MAIN_SPAN_MM = (9 * BREADBOARD_SPEC.pitchMm + BREADBOARD_SPEC.troughMm) / 2;
+export function mainRowZ(row: BreadboardMainRow) {
+  const index = board.mainRows.indexOf(row);
+  const distance = HALF_MAIN_SPAN_MM - Math.min(index, 9 - index) * pitchMm;
+  return index < 5 ? -distance : distance;
+}
 
-/**
- * Returns the nominal hole center on the breadboard plane in millimeters,
- * with column 1 at x = -halfWidth and the main grid centered at z = 0.
- */
-export function holeToMillimeters(holeId: BreadboardHoleId): { x: number; z: number } {
-  const p = BREADBOARD_SPEC.pitchMm;
-  const match = /^([A-J]|tp|tn|bp|bn)_?(\d{1,2})$/.exec(holeId);
-  if (!match) throw new Error(`Invalid breadboard hole: ${holeId}`);
+export function railZ(row: BreadboardRailRow) {
+  const inner = HALF_MAIN_SPAN_MM + board.railGapMm;
+  const distance = row === 'tp' || row === 'bn' ? inner + board.railRowSpacingMm : inner;
+  return row === 'tp' || row === 'tn' ? -distance : distance;
+}
 
-  const [, row, columnText] = match;
-  const column = Number(columnText) as BreadboardColumn;
-  const x = (column - 1) * p - ((BREADBOARD_SPEC.columns - 1) * p) / 2;
+export function columnX(column: number) {
+  return (column - (board.columns + 1) / 2) * pitchMm;
+}
 
-  if (row && row in MAIN_ROW_INDEX) {
-    const index = MAIN_ROW_INDEX[row as BreadboardMainRow];
-    const z = index * p + (index >= 5 ? BREADBOARD_SPEC.troughMm - p : 0) - HALF_MAIN_SPAN_MM;
-    return { x, z };
+/** Every sixth logical ID aliases the previous socket. See circuit-analysis §6. */
+export function railX(column: number) {
+  const gap = column % (board.railGroupSize + 1) === 0;
+  return columnX(column + 0.5 - Number(gap));
+}
+
+/** Socket center on the plastic surface, ready for component or wire placement. */
+export function insertionPosition(holeId: BreadboardHoleId) {
+  const [row, number] = holeId.split('_');
+  if (number !== undefined) {
+    return { x: railX(Number(number)), y: board.topY, z: railZ(row as BreadboardRailRow) };
   }
+  return {
+    x: columnX(Number(holeId.slice(1))),
+    y: board.topY,
+    z: mainRowZ(holeId.charAt(0) as BreadboardMainRow),
+  };
+}
 
-  const outerRail = BREADBOARD_SPEC.railGapMm + BREADBOARD_SPEC.railRowSpacingMm;
-  const isTop = row === 'tp' || row === 'tn';
-  const distance = row === 'tp' || row === 'bn' ? outerRail : BREADBOARD_SPEC.railGapMm;
-  return { x, z: (isTop ? -HALF_MAIN_SPAN_MM : HALF_MAIN_SPAN_MM) + (isTop ? -distance : distance) };
+export function holeToMillimeters(holeId: BreadboardHoleId) {
+  const { x, z } = insertionPosition(holeId);
+  return { x, z };
 }

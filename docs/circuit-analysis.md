@@ -143,7 +143,7 @@ Functional interpretation (**inferred**): `tp_*` + `c_2.vs`/`c_3.vcc`/`c_20.vcc`
 
 ## 6. Breadboard placement
 
-- Physical reference: **30 columns**, rows `A–E` (upper strip), `F–J` (lower strip), four continuous 30-hole power rails `tp`, `tn`, `bp`, `bn`. Each column joins all five rows within its upper strip (`A–E`) and all five rows within its lower strip (`F–J`); e.g. `J16`, `G16`, `F16` share one terminal strip.
+- Logical board: **30 columns**, rows `A–E` (upper strip), `F–J` (lower strip), four continuous 30-hole power rails `tp`, `tn`, `bp`, `bn`. Each column joins all five rows within its upper strip (`A–E`) and all five rows within its lower strip (`F–J`); e.g. `J16`, `G16`, `F16` share one terminal strip.
 - 3D coordinate convention: **millimeters (mm)**, nominal 2.54 mm hole pitch, center trough 7.62 mm (see `src/data/breadboardSpec.ts`).
 - `x`, `y` in the JSON are 2D editor coordinates in pixels, **not** millimeters; `holeId` is the authority for physical placement.
 - Observed 2D grid (editor pixels, approximate): main `A–J` holes follow `x ≈ 271 + 18·column`; rail holes follow `x ≈ 289 + 18·column` (one-column offset). Row `y` values cluster near `tp≈162`, `tn≈180`, `A≈207`, `B≈234`, `C≈243`, `D≈270`, `E≈306`, `F≈315`, `G≈342`, `H≈369`, `I≈378`, `J≈400`, `bp≈441`, `bn≈459` with ±9–18 px routing jitter.
@@ -174,3 +174,21 @@ Functional interpretation (**inferred**): `tp_*` + `c_2.vs`/`c_3.vcc`/`c_20.vcc`
 - LED/indicator presence on KY-038 and its current draw; module quiescent current.
 - Wire resistance and breadboard contact resistance (both omitted from JSON).
 - Top-level `n: 83`: editor metadata integer; exact semantics unconfirmed (not a component/wire count).
+
+### Stage 2 physical mapping (supplement to §6)
+
+The overhead and angled photos show five groups of five sockets per rail, with
+a missing pitch between groups. The model centers these at X = −14…14 pitches,
+omitting −9, −3, 3 and 9. Logical IDs 6, 12, 18, 24 and 30 on each rail
+alias their preceding socket for placement only. None of those IDs is used
+in this circuit. Future layouts must check for overlapping physical anchors.
+All 30 logical IDs per continuous rail remain in the netlist.
+
+With column 1 at left the photos show J above A, red above blue on both strips.
+The simulator retains its A-to-J order along +Z and existing rail polarities
+(tp, tn, bp, bn) for the JSON pin layout. Thus the lettering differs from
+the photographed board. The stripes have no clearly legible +/- symbols.
+The 83 × 55 × 9.5 mm envelope excluding tabs, 1 mm backing, rail offsets,
+channel, sockets and latch details are inferred from proportions. Y=0 is the
+backing underside. Use insertionPosition(holeId) at Y=9.5 mm. The terminal
+span is eight ordinary intervals plus 7.62 mm, centered on Z=0.
