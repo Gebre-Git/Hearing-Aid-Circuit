@@ -78,3 +78,15 @@ export const SOCKET = {
   springGap: 0.28,
   springDepth: 1.32,
 } as const;
+
+export const MOLD = {
+  bevel: 0.26,
+  corner: 0.48,
+  backingInset: 0.85,
+  latchX: 25.4,
+  latchHeight: 4.6,
+  latchWidth: 1.95,
+  latchDepth: 2.15,
+  latchNeck: 1.35,
+  clearance: 0.13,
+} as const;
