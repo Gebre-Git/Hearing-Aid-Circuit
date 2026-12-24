@@ -1,3 +1,5 @@
+import { Ky038 } from './Ky038';
+import { pcb, previewTransform } from './ky038/spec';
 import { useEffect, useMemo } from 'react';
 import { circuitData } from '../data/circuitData';
 import { finishMaterial, softboxes } from '../materials/electronics';
@@ -17,7 +19,10 @@ function assembly() {
       .multiplyScalar(1 / 8);
     shadow(parts, center, 16, 12);
   }
-  if (import.meta.env.DEV) addSamples(parts);
+  if (import.meta.env.DEV) {
+    addSamples(parts);
+    shadow(parts, new Vector3(0, -pcb.clearance, 2).applyMatrix4(previewTransform()), 21, 10);
+  }
   const studio = softboxes();
   const meshes = parts
     .build()
@@ -40,6 +45,7 @@ export function Electronics() {
   );
   return (
     <group dispose={null}>
+      {import.meta.env.DEV && <Ky038 studio={studio} transform={previewTransform()} />}
       {meshes.map(({ geometry, material, finish }) => (
         <mesh key={finish} geometry={geometry} material={material} />
       ))}

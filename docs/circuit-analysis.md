@@ -228,3 +228,9 @@ capsule inclined about 11° from vertical, and roughly 5 × 10 × 10 trimmer.
 The prototype shows the rear obliquely. Masked traces, via positions,
 solder profiles and small package details are visual approximations only.
 No board artwork is a source of circuit connectivity or component ratings.
+
+The six clearly visible small chip outlines carry R1–R6 designators.
+The shared SMD footprint supports ceramic bodies, but the preview adds
+no unverified capacitor location. The screw and LED1/LED2 are separately
+named scene objects. The development camera allows extra vertical room
+for the capsule. Production framing and production parts are unchanged.

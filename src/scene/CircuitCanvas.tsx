@@ -6,7 +6,8 @@ import { Vector3, MathUtils } from 'three';
 import { Breadboard } from '../models/Breadboard';
 import { StudioShadow } from './StudioShadow';
 
-const target = new Vector3(0, 0, 0);
+// Include the upright development sample without changing production framing.
+const target = new Vector3(0, import.meta.env.DEV ? 4 : 0, 0);
 const fov = 30;
 const minDistance = 20;
 const maxDistance = 650;
@@ -18,7 +19,7 @@ function StudioCamera() {
   useLayoutEffect(() => {
     const aspect = size.width / size.height;
     // Minimum visible spans in mm, allowing for foreshortening and the near corner.
-    const fit = Math.max(128 / aspect, 81) / (2 * Math.tan(MathUtils.degToRad(fov / 2)));
+    const fit = Math.max(128 / aspect, import.meta.env.DEV ? 90 : 81) / (2 * Math.tan(MathUtils.degToRad(fov / 2)));
     const focus = controls.current?.target ?? target;
     const offset = camera.position.clone().sub(focus);
     const distance = previous.current ? offset.length() * fit / previous.current : fit;
