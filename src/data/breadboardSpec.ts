@@ -90,3 +90,12 @@ export const MOLD = {
   latchNeck: 1.35,
   clearance: 0.13,
 } as const;
+
+export const PRINT = {
+  lettersX: 39.32,
+  numbersZ: 16.22,
+  fontSize: 1.85,
+  stripeOffset: 1.96,
+  stripeWidth: 0.38,
+  stripeLength: 74,
+} as const;
