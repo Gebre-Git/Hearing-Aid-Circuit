@@ -1,0 +1,177 @@
+# Hearing-Aid Circuit Analysis (Stage 1)
+
+Source of truth: `src/data/circuitsnerd.json` (schema `v: "1"`, `n: 83`, 26 components, 43 wires). This file is copied verbatim from `~/Downloads/circuitsnerd.json` and must not be edited. All values below are read from that file unless explicitly marked **inferred**.
+
+## 1. Confirmed vs. inferred
+
+| Category | Confirmed (in JSON / physical reference) | Inferred / unconfirmed |
+|---|---|---|
+| Topology | All 26 component IDs, 43 wire IDs, 84 referenced breadboard holes, 10 mounted pin sets | Electrical intent of several wires (see §6) |
+| Passive values | Resistances (Ω), electrolytic capacitances (`capacitanceUf`), `c_45.nf = 10` | `c_41` and `c_60` ceramic capacitance (absent) |
+| Active parts | Type tags `lm386`, `opamp`, `snd_ky038`, `speaker`, `aa_holder`, `breadboard` | Exact dual op-amp part number; LM386 variant; KY-038 `lvl`/`th` semantics; speaker impedance; cell wiring |
+| Power | 4 × 1.5 V AA cells, nominal 6 V (physical reference) | Actual loaded voltage, battery holder series taps |
+| Geometry | 30-column breadboard (physical reference); hole IDs `A1–J30`, `tp_1–tp_30`, `tn_1–tn_30`, `bp_1–bp_30`, `bn_1–bn_30` | Exact physical rail offset; 2.54 mm pitch and rail gaps are nominal 3D modeling conventions (mm) |
+
+## 2. Complete component inventory
+
+| ID | Type | Confirmed properties | Mounted holes (board `c_1`) | Editor x, y, rotation |
+|---|---|---|---|---|
+| `c_1` | breadboard | 30 columns; `props: {}` | — | 550, 310 |
+| `c_2` | lm386 | LM386 DIP-8; `props: {}` | `g1→F9`, `inn→F10`, `inp→F11`, `gnd→F12`, `out→E12`, `vs→E11`, `byp→E10`, `g8→E9` | 460, 310 |
+| `c_3` | opamp | Dual op-amp, exact model unconfirmed; `props: {}` | `out1→F25`, `n1→F26`, `p1→F27`, `gnd→F28`, `p2→E28`, `n2→E27`, `out2→E26`, `vcc→E25` | 748, 310 |
+| `c_9` | resistor | 10 000 Ω (10 kΩ) | `p1→tp_2`, `p2→B3` | 325, 202, 90° |
+| `c_13` | resistor | 10 000 Ω (10 kΩ) | — | 216, 324, 90° |
+| `c_16` | capacitor | 10 µF | — | 270, 27 |
+| `c_18` | resistor | 10 000 Ω (10 kΩ) | `p1→H3`, `p2→bp_2` | 325, 400, 90° |
+| `c_20` | snd_ky038 | KY-038 microphone module; `lvl: 0.1`, `th: 0.56` | — | 360, 45 |
+| `c_27` | capacitor | 10 µF | `pos→E4`, `neg→E5` | 352, 256 |
+| `c_28` | resistor | 100 000 Ω (100 kΩ) | `p1→H4`, `p2→bp_3` | 343, 400, 90° |
+| `c_30` | resistor | 47 000 Ω (47 kΩ) | — | 702, 513, 180° |
+| `c_33` | resistor | 1 000 Ω (1 kΩ) | — | 810, 531, 180° |
+| `c_36` | capacitor | 10 µF | — | 909, 306 |
+| `c_39` | capacitor | 10 µF | — | 702, 549 |
+| `c_41` | ceramic | **value missing** | `pos→F20`, `neg→F21` | 640, 301 |
+| `c_43` | resistor | 47 000 Ω (47 kΩ) | `p1→bp_19`, `p2→H20` | 631, 400, 270° |
+| `c_44` | resistor | 47 000 Ω (47 kΩ) | `p1→G16`, `p2→G20` | 595, 346 |
+| `c_45` | ceramic | `nf: 10` (10 nF) | `pos→J15`, `neg→J16` | 550, 373 |
+| `c_48` | resistor | 10 000 Ω (10 kΩ) | — | 774, 117, 180° |
+| `c_49` | resistor | 10 000 Ω (10 kΩ) | — | 684, 117, 180° |
+| `c_54` | capacitor | 10 µF | — | 729, 54 |
+| `c_60` | ceramic | **value missing** | — | 459, 72 |
+| `c_63` | capacitor | 100 µF | — | 495, 81 |
+| `c_64` | capacitor | 100 µF | — | 927, 90 |
+| `c_65` | speaker | External speaker; `props: {}` | — | 585, 54 |
+| `c_70` | aa_holder | 4 × 1.5 V AA, nominal 6 V (physical reference); `props: {}` | — | 117, 162, 90° |
+
+Totals by type: 10 resistors, 7 electrolytic capacitors, 3 ceramics, 1 breadboard, 1 LM386, 1 dual op-amp, 1 KY-038, 1 speaker, 1 AA holder.
+
+## 3. Pin mappings
+
+Pin identifiers are taken verbatim from the JSON; no additional pins are invented.
+
+| Type | Pin IDs | Physical mapping / status |
+|---|---|---|
+| `breadboard` | `A1–J30`, `tp_1–tp_30`, `tn_1–tn_30`, `bp_1–bp_30`, `bn_1–bn_30` | A–E and F–J are split by the center trough; columns connect vertically within each half. `tp`/`tn` are top +/− rails, `bp`/`bn` bottom +/− rails. **Inferred** standard breadboard connectivity. |
+| `lm386` | `g1`, `inn`, `inp`, `gnd`, `out`, `vs`, `byp`, `g8` | Matches DIP-8 pin order 1=GAIN, 2=IN−, 3=IN+, 4=GND, 5=OUT, 6=VCC, 7=BYPASS, 8=GAIN (**confirmed** order, standard LM386 pinout). |
+| `opamp` | `out1`, `n1`, `p1`, `gnd`, `p2`, `n2`, `out2`, `vcc` | Matches standard dual op-amp DIP-8 order 1=1OUT, 2=1IN−, 3=1IN+, 4=GND/V−, 5=2IN+, 6=2IN−, 7=2OUT, 8=VCC (**inferred** pinout; exact model unconfirmed, LM358/LM324-class layout). |
+| `resistor` | `p1`, `p2` | Non-polarized. |
+| `capacitor` | `pos`, `neg` | Polarized electrolytic. |
+| `ceramic` | `pos`, `neg` | Non-polarized part, but JSON uses polarized-style pin names. |
+| `snd_ky038` | `vcc`, `gnd`, `ao` | Only these 3 pins are wired; the module's digital output `do` is not present in the JSON. |
+| `speaker` | `pos`, `neg` | `neg` on GND, `pos` on output coupling caps. |
+| `aa_holder` | `pos`, `neg` | 2 terminals only; no individual cell taps. |
+
+## 4. Connection table (all 43 wires)
+
+`From` / `To` show `component.pin` with value and mounted breadboard hole (`—` = not mounted on the board).
+
+| Wire | From | To | Color | Waypoints |
+|---|---|---|---|---|
+| w_12 | c_1.tn_29 (breadboard, tn_29) | c_1.bn_29 (breadboard, bn_29) | `#1e293b` | 3 |
+| w_14 | c_13.p1 (resistor 10000Ω, —) | c_1.E3 (breadboard, E3) | `#22c55e` | 1 |
+| w_15 | c_13.p2 (resistor 10000Ω, —) | c_1.bn_1 (breadboard, bn_1) | `#1e293b` | 2 |
+| w_17 | c_1.D3 (breadboard, D3) | c_1.bp_1 (breadboard, bp_1) | `#ef4444` | 3 |
+| w_24 | c_20.vcc (snd_ky038, —) | c_1.tp_3 (breadboard, tp_3) | `#ef4444` | 0 |
+| w_25 | c_20.gnd (snd_ky038, —) | c_1.tn_4 (breadboard, tn_4) | `#1e293b` | 0 |
+| w_26 | c_20.ao (snd_ky038, —) | c_1.G5 (breadboard, G5) | `#22c55e` | 4 |
+| w_29 | c_1.G4 (breadboard, G4) | c_1.G27 (breadboard, G27) | `#eab308` | 3 |
+| w_31 | c_30.p1 (resistor 47000Ω, —) | c_1.G26 (breadboard, G26) | `#22c55e` | 4 |
+| w_32 | c_30.p2 (resistor 47000Ω, —) | c_1.G25 (breadboard, G25) | `#a855f7` | 4 |
+| w_34 | c_33.p2 (resistor 1000Ω, —) | c_1.H26 (breadboard, H26) | `#a855f7` | 3 |
+| w_35 | c_33.p1 (resistor 1000Ω, —) | c_1.I30 (breadboard, I30) | `#1e293b` | 2 |
+| w_37 | c_36.pos (capacitor 10µF, —) | c_1.H30 (breadboard, H30) | `#22c55e` | 1 |
+| w_38 | c_36.neg (capacitor 10µF, —) | c_1.bn_28 (breadboard, bn_28) | `#1e293b` | 2 |
+| w_40 | c_39.pos (capacitor 10µF, —) | c_1.I25 (breadboard, I25) | `#22c55e` | 7 |
+| w_42 | c_39.neg (capacitor 10µF, —) | c_1.I21 (breadboard, I21) | `#eab308` | 3 |
+| w_46 | c_1.J15 (breadboard, J15) | c_1.bn_14 (breadboard, bn_14) | `#1e293b` | 3 |
+| w_47 | c_1.F16 (breadboard, F16) | c_1.D28 (breadboard, D28) | `#eab308` | 4 |
+| w_50 | c_48.p1 (resistor 10000Ω, —) | c_1.D27 (breadboard, D27) | `#22c55e` | 6 |
+| w_51 | c_48.p2 (resistor 10000Ω, —) | c_1.A26 (breadboard, A26) | `#22c55e` | 4 |
+| w_52 | c_49.p1 (resistor 10000Ω, —) | c_1.B26 (breadboard, B26) | `#22c55e` | 4 |
+| w_53 | c_49.p2 (resistor 10000Ω, —) | c_1.bp_21 (breadboard, bp_21) | `#ef4444` | 4 |
+| w_55 | c_54.pos (capacitor 10µF, —) | c_1.D26 (breadboard, D26) | `#eab308` | 6 |
+| w_56 | c_54.neg (capacitor 10µF, —) | c_1.G11 (breadboard, G11) | `#eab308` | 5 |
+| w_57 | c_1.G12 (breadboard, G12) | c_1.bn_11 (breadboard, bn_11) | `#1e293b` | 0 |
+| w_58 | c_1.G10 (breadboard, G10) | c_1.bn_9 (breadboard, bn_9) | `#1e293b` | 0 |
+| w_59 | c_1.D11 (breadboard, D11) | c_1.tp_10 (breadboard, tp_10) | `#ef4444` | 3 |
+| w_61 | c_60.neg (ceramic ?, —) | c_1.B11 (breadboard, B11) | `#ef4444` | 0 |
+| w_62 | c_60.pos (ceramic ?, —) | c_1.D9 (breadboard, D9) | `#22c55e` | 3 |
+| w_66 | c_65.pos (speaker, —) | c_1.E13 (breadboard, E13) | `#ef4444` | 2 |
+| w_67 | c_65.neg (speaker, —) | c_1.tn_19 (breadboard, tn_19) | `#1e293b` | 2 |
+| w_68 | c_1.D25 (breadboard, D25) | c_1.tp_23 (breadboard, tp_23) | `#ef4444` | 3 |
+| w_69 | c_1.G28 (breadboard, G28) | c_1.bn_27 (breadboard, bn_27) | `#1e293b` | 0 |
+| w_71 | c_70.pos (aa_holder, —) | c_1.tp_1 (breadboard, tp_1) | `#ef4444` | 1 |
+| w_72 | c_70.neg (aa_holder, —) | c_1.tn_1 (breadboard, tn_1) | `#1e293b` | 1 |
+| w_75 | c_16.neg (capacitor 10µF, —) | c_1.C3 (breadboard, C3) | `#ef4444` | 3 |
+| w_76 | c_16.pos (capacitor 10µF, —) | c_1.C2 (breadboard, C2) | `#22c55e` | 3 |
+| w_77 | c_64.pos (capacitor 100µF, —) | c_1.C12 (breadboard, C12) | `#22c55e` | 4 |
+| w_78 | c_1.C13 (breadboard, C13) | c_64.neg (capacitor 100µF, —) | `#38bdf8` | 3 |
+| w_79 | c_63.pos (capacitor 100µF, —) | c_1.A12 (breadboard, A12) | `#22c55e` | 4 |
+| w_80 | c_63.neg (capacitor 100µF, —) | c_1.A13 (breadboard, A13) | `#38bdf8` | 0 |
+| w_81 | c_27.pos (capacitor 10µF, E4) | c_1.F5 (breadboard, F5) | `#22c55e` | 2 |
+| w_82 | c_27.neg (capacitor 10µF, E5) | c_1.F4 (breadboard, F4) | `#22c55e` | 2 |
+
+## 5. Derived electrical nets (22 connected nets with pins)
+
+Assumes standard breadboard strip/rail continuity (§3). N1–N22 are calculated from mounted pins, wires, and internal breadboard connections; they are **inferred** from topology, not stated in the JSON.
+
+| Net | Connected component pins | Key breadboard holes |
+|---|---|---|
+| N1 | c_2.byp | A10, B10, C10, D10, E10 |
+| N2 | c_2.vs, c_20.vcc, c_3.vcc, c_60.neg, c_70.pos, c_9.p1 | A11, A25, B11, B25 … (40 holes) |
+| N3 | c_2.out, c_63.pos, c_64.pos | A12, B12, C12, D12, E12 |
+| N4 | c_63.neg, c_64.neg, c_65.pos | A13, B13, C13, D13, E13 |
+| N5 | c_16.pos | A2, B2, C2, D2, E2 |
+| N6 | c_3.out2, c_48.p2, c_49.p1, c_54.pos | A26, B26, C26, D26, E26 |
+| N7 | c_3.n2, c_48.p1 | A27, B27, C27, D27, E27 |
+| N8 | c_3.p2, c_44.p1 | A28, B28, C28, D28, E28, F16, G16, H16, I16 |
+| N9 | c_13.p1, c_16.neg, c_18.p2, c_28.p2, c_43.p1, c_49.p2, c_9.p2 | A3, B3, C3, D3 … (35 holes) |
+| N10 | c_20.ao, c_27.pos | A4, B4, C4, D4, E4, F5, G5, H5, I5 |
+| N11 | c_27.neg, c_28.p1, c_3.p1 | A5, B5, C5, D5 … (13 holes) |
+| N12 | c_2.g8, c_60.pos | A9, B9, C9, D9, E9 |
+| N13 | c_13.p2, c_2.gnd, c_2.inn, c_20.gnd, c_3.gnd, c_36.neg, c_45.pos, c_65.neg, c_70.neg | F10, F12, F28, G10 … (73 holes) |
+| N14 | c_2.inp, c_54.neg | F11, G11, H11, I11 |
+| N15 | c_41.pos, c_43.p2, c_44.p2 | F20, G20, H20, I20 |
+| N16 | c_39.neg, c_41.neg | F21, G21, H21, I21 |
+| N17 | c_3.out1, c_30.p2, c_39.pos | F25, G25, H25, I25 |
+| N18 | c_3.n1, c_30.p1, c_33.p2 | F26, G26, H26, I26 |
+| N19 | c_18.p1 | F3, G3, H3, I3 |
+| N20 | c_33.p1, c_36.pos | F30, G30, H30, I30 |
+| N21 | c_2.g1 | F9, G9, H9, I9 |
+| N22 | c_45.neg | J16 |
+
+Functional interpretation (**inferred**): `tp_*` + `c_2.vs`/`c_3.vcc`/`c_20.vcc`/`c_70.pos`/`c_9.p1` form the +6 V supply (N2). `tn_*` + `bn_*` (joined by `w_12`) + `c_2.gnd`/`c_2.inn`/`c_3.gnd`/`c_20.gnd`/`c_70.neg`/`c_65.neg` form ground (N13). `c_9` (10 kΩ) and `c_13` (10 kΩ) create a divider between +6 V and GND; its midpoint at column 3 is wired by `w_17` to the `bp_*` rail (N9), making `bp_*` a ~3 V mid-supply bias rail rather than a second +6 V rail. `c_20.ao` couples through `c_27` (10 µF) into op-amp half 1 (`c_3.p1`), whose feedback is `c_30` (47 kΩ) with `c_33` (1 kΩ) + `c_36` (10 µF) to ground. Op-amp half 2 drives `c_54` (10 µF) into LM386 `inp`; LM386 `out` couples via `c_63`/`c_64` (100 µF each) to `c_65` (speaker).
+
+## 6. Breadboard placement
+
+- Physical reference: **30 columns**, rows `A–E` (upper strip), `F–J` (lower strip), four power rails `tp`, `tn`, `bp`, `bn`.
+- 3D coordinate convention: **millimeters (mm)**, nominal 2.54 mm hole pitch, center trough 7.62 mm (see `src/data/breadboardSpec.ts`).
+- `x`, `y` in the JSON are 2D editor coordinates in pixels, **not** millimeters; `holeId` is the authority for physical placement.
+- Observed 2D grid (editor pixels, approximate): main `A–J` holes follow `x ≈ 271 + 18·column`; rail holes follow `x ≈ 289 + 18·column` (one-column offset). Row `y` values cluster near `tp≈162`, `tn≈180`, `A≈207`, `B≈234`, `C≈243`, `D≈270`, `E≈306`, `F≈315`, `G≈342`, `H≈369`, `I≈378`, `J≈400`, `bp≈441`, `bn≈459` with ±9–18 px routing jitter.
+- IC placements straddle the trough: `c_2` (LM386) on columns 9–12 (`F9–F12`, `E12–E9`); `c_3` (dual op-amp) on columns 25–28 (`F25–F28`, `E28–E25`).
+- Mounted passives occupy columns 2–5, 15–16, 20–21, 3–4, and 19–20 as listed in §2.
+- 84 distinct hole IDs are referenced; all fall within `1–30` and valid row names. Structural validation passes with zero errors.
+
+## 7. Potential wiring inconsistencies
+
+1. **Floating electrolytic (`c_16`, 10 µF):** `pos` → `C2` (column 2 top strip, N5) has no other connection; `neg` → `C3` (mid-supply bias node N9). One terminal is unconnected, and its polarity is opposite to what a supply decoupling cap between +6 V and bias would require.
+2. **Floating ceramic (`c_45`, 10 nF):** `pos` → `J15` is tied to GND (`w_46`), while `neg` → `J16` (N22) has no other connection. Also uses `nf` (nF) while all other capacitors use `capacitanceUf` (µF).
+3. **Missing capacitance values:** `c_41` and `c_60` (ceramic) have empty `props`; `c_41` sits in the op-amp interstage feedback/coupling path (N15–N16) and `c_60` connects LM386 pin 8 to +6 V (N12–N2), so their values affect gain/frequency response.
+4. **LM386 gain pins:** `c_2.g1` (pin 1, N21) and `c_2.byp` (pin 7, N1) are floating. Pin 8 (`g8`, N12) connects to +6 V through the unspecified `c_60`. Default gain 20 is likely, but cannot be confirmed from the data.
+5. **Double 100 µF output capacitor:** `c_63` and `c_64` are wired in parallel with the same polarity between LM386 `out` (N3) and speaker `+` (N4); likely a duplicated/redundant part.
+6. **Electrolytic polarity uncertainty:** `c_27` (10 µF) has `pos` on KY-038 `ao` (N10) and `neg` on `c_3.p1` (N11, biased near 3 V via `c_28` 100 kΩ). If the module's AO DC level is below the bias node, the capacitor is reverse-biased. `c_39` (10 µF, `pos` on `c_3.out1`, `neg` on N16) depends on `c_41` (unknown) and op-amp DC offset. `c_54` (10 µF, `pos` on `c_3.out2`, `neg` on LM386 `inp`) is consistent with a ~3 V-to-0 V drop.
+7. **Second op-amp stage topology:** `c_3.n2` (pin 6, N7) connects only to `c_3.out2` via `c_48` (10 kΩ), giving a unity-gain follower; `c_49` (10 kΩ) biases `out2` to N9 (~3 V). `c_3.p2` is fed from N15 through `c_44` (47 kΩ). Verify against the physical circuit before simulating.
+8. **Rail naming conflicts with topology:** `bp_*` ("bottom positive") is tied by red wire `w_17` to the ~3 V divider midpoint (N9), not to +6 V; `tn_*` and `bn_*` are shorted together by `w_12` (ground common). Wire colors are not reliable net indicators: red (`#ef4444`) appears on `c_60.neg` → +6 V (`w_61`), `c_16.neg` → bias (`w_75`), and `c_49.p2` → bias (`w_53`); yellow (`#eab308`) appears on `c_54.neg` → LM386 input (`w_56`) and `c_39.neg` (`w_42`); green (`#22c55e`) on `c_27.neg` (`w_82`).
+9. **Waypoint/coordinate outliers (editor artifacts):** `w_17` starts at `D3` `(270, 274)` vs. expected `x≈325` (−55 px); `w_62` ends at `D9` `(433, 153)` vs. expected `y≈270`; `w_12` starts at `tn_29` `(837, 184)` vs. expected rail `x≈811`; `w_75`/`w_14` at `C3`/`E3` `x=315` vs. `≈325`; `w_68` at `D25` `(711, 274)` vs. `≈721`. `c_70` is placed at `(117, 162)` while its wire leads terminate at `x=307`, ~190 px away. Treat `waypoints` and component `x`/`y` as editor layout hints, never as exact hole centers.
+10. **Unused pins:** KY-038 `do` (digital output) is absent; `c_2.g1`, `c_2.byp`, `c_45.neg`, `c_16.pos` are unconnected.
+
+## 8. Missing or uncertain electrical properties
+
+- `c_41`, `c_60` ceramic capacitance (and voltage ratings for all capacitors).
+- Dual op-amp exact model (affects supply range, input bias current, bandwidth, output swing); LM386 variant (e.g. -1/-3/-4 gain variant, though external gain pins are not configured).
+- KY-038 `lvl: 0.1` and `th: 0.56`: module/editor-specific parameters with no physical unit or confirmed meaning in the JSON.
+- AA holder internal cell wiring (assumed 4 series cells = 6 V nominal from physical reference; no per-cell nodes), cell internal resistance and state of charge.
+- Speaker impedance and power rating; `c_65` has `props: {}`.
+- LED/indicator presence on KY-038 and its current draw; module quiescent current.
+- Wire resistance and breadboard contact resistance (both omitted from JSON).
+- Top-level `n: 83`: editor metadata integer; exact semantics unconfirmed (not a component/wire count).
