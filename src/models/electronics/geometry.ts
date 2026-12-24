@@ -18,9 +18,9 @@ export type Finish =
   'metal' | 'epoxy' | 'enamel' | 'rubber' | `ink:${string}` | `wrap:${string}` | 'shadow';
 
 /** Static assembly: collapse transformed parts by finish, retaining per-vertex pigments. */
-export class Parts {
-  private batches = new Map<Finish, BufferGeometry[]>();
-  add(shape: BufferGeometry, finish: Finish, pigment = '#ffffff', transform?: Matrix4) {
+export class Parts<F extends string = Finish> {
+  private batches = new Map<F, BufferGeometry[]>();
+  add(shape: BufferGeometry, finish: F, pigment = '#ffffff', transform?: Matrix4) {
     const g = shape.index ? shape.toNonIndexed() : shape;
     if (transform) g.applyMatrix4(transform);
     const color = new Color(pigment);

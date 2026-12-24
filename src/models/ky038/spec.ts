@@ -16,7 +16,7 @@ export const pcb = {
 export const sensorId = 'c_20';
 export const header = [
   {label:'AO',pin:'ao'}, {label:'G',pin:'gnd'}, {label:'+',pin:'vcc'}, {label:'DO',pin:'do'},
-] as const satisfies readonly {label:string;pin:Ky038Pin}[];
+] as const satisfies readonly {label:string;pin:Ky038Pin|'do'}[];
 
 /** The board-plane crossing and tip are mechanical anchors, not wire destinations. */
 export function headerAnchors(transform = new Matrix4()){
@@ -35,3 +35,10 @@ export function previewTransform(){
   const center=anchor('H4').lerp(anchor('H7'),0.5);
   return new Matrix4().makeTranslation(center.x,center.y+pcb.clearance,center.z-pcb.pinZ);
 }
+
+export const chips = [
+  [-5.94,25.65,'R4'],[-3.68,25.65,'R3'],[3.68,25.65,'R2'],[5.94,25.65,'R1'],
+  [5.94,6.27,'R5'],[-5.94,6.27,'R6']
+] as const;
+export const indicators = [{name:'LED1',x:5.86},{name:'LED2',x:-5.86}] as const;
+export const vias = [[1.12,24.85],[1.58,15.6],[-0.97,14.98],[-1.02,20.64],[0.35,30.29],[-3.41,8.2],[3.48,13.1]] as const;
