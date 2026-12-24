@@ -49,6 +49,9 @@ export function railX(column: number) {
 
 /** Socket center on the plastic surface, ready for component or wire placement. */
 export function insertionPosition(holeId: BreadboardHoleId) {
+  if (!/^(?:[A-J]|[tb][pn]_)(?:[1-9]|[12]\d|30)$/.test(holeId)) {
+    throw new Error(`Invalid breadboard hole: ${holeId}`);
+  }
   const [row, number] = holeId.split('_');
   if (number !== undefined) {
     return { x: railX(Number(number)), y: board.topY, z: railZ(row as BreadboardRailRow) };
@@ -67,15 +70,18 @@ export function holeToMillimeters(holeId: BreadboardHoleId) {
 
 /** Square section widths and depths below the insertion plane. */
 export const SOCKET = {
-  mouth: 2.08,
+  mouth: 2.16,
+  corner: 0.12,
+  shoulder: 1.06,
+  shoulderDepth: 0.42,
   lip: 1.88,
   throat: 0.94,
-  lipDepth: 0.035,
+  lipDepth: 0.047,
   taperDepth: 0.49,
   wallDepth: 1.12,
   depth: 4.8,
   springWidth: 0.64,
-  springGap: 0.28,
+  springGap: 0.34,
   springDepth: 1.32,
 } as const;
 

@@ -11,6 +11,15 @@ export function rectangle(x: number, y: number, z: number, w: number, d = w): Po
   ];
 }
 
+/** Clip each corner, starting with the long edge at minimum X. */
+export function clipped(x: number, y: number, z: number, w: number, d: number, r: number): Point[] {
+  const left = x - w / 2, right = x + w / 2, a = z - d / 2, b = z + d / 2;
+  return [
+    [left, y, a + r], [left, y, b - r], [left + r, y, b], [right - r, y, b],
+    [right, y, b - r], [right, y, a + r], [right - r, y, a], [left + r, y, a],
+  ];
+}
+
 /** Batch flat facets by material. Vertex brightness approximates ambient occlusion. */
 export class Surface {
   private positions: number[] = [];
@@ -38,6 +47,17 @@ export class Surface {
       const b = outer[j], c = inner[j], d = inner[i];
       if (!b || !c || !d) throw new Error('Mismatched profile rings');
       this.face([a, b, c, d], start, end);
+    });
+  }
+
+  /** Bridge a rectangular field and a clipped rim in either direction. */
+  border(rect: Point[], rim: Point[], rimOutside: boolean) {
+    rect.forEach((point, i) => {
+      const next = rect[(i + 1) % 4];
+      const a = rim[2 * i], b = rim[2 * i + 1], c = rim[(2 * i + 2) % 8];
+      if (!a || !b || !c || !next) throw new Error('Invalid border');
+      this.face(rimOutside ? [a, b, next, point] : [point, next, b, a]);
+      this.face(rimOutside ? [b, c, next] : [next, c, b]);
     });
   }
 

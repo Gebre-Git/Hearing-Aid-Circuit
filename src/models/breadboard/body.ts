@@ -1,5 +1,5 @@
 import { BREADBOARD_SPEC as b, MOLD as m, mainRowZ, railZ } from '../../data/breadboardSpec';
-import { rectangle, Surface, type Point } from './Surface';
+import { clipped, rectangle, Surface, type Point } from './Surface';
 import { addSockets } from './sockets';
 
 const half = b.length / 2;
@@ -10,13 +10,7 @@ const mainCenter = (mainRowZ('F') + mainRowZ('J')) / 2;
 
 // A small flat on each corner, with a rolled edge around the entire perimeter.
 function outline(y: number, low: number, high: number, inset: number): Point[] {
-  const x = half - inset;
-  const a = low + inset, d = high - inset;
-  const r = m.corner;
-  return [
-    [-x, y, a + r], [-x, y, d - r], [-x + r, y, d], [x - r, y, d],
-    [x, y, d - r], [x, y, a + r], [x - r, y, a], [-x + r, y, a],
-  ];
+  return clipped(0, y, (low + high) / 2, b.length - 2 * inset, high - low - 2 * inset, m.corner);
 }
 
 function deck(surface: Surface, low: number, high: number, center: number, rail: boolean) {
@@ -25,15 +19,7 @@ function deck(surface: Surface, low: number, high: number, center: number, rail:
   const outer = rim(m.bevel, 0);
   const inner = rectangle(0, top, center, b.pitchMm * (b.columns - Number(rail)),
     b.pitchMm * (rail ? 2 : 5));
-  // Join the octagonal rim to the rectangular perforated field.
-  inner.forEach((point, i) => {
-    const next = inner[(i + 1) % 4];
-    const a = outer[2 * i], c = outer[2 * i + 1], d = outer[(2 * i + 2) % 8];
-    if (a && c && d && next) {
-      surface.face([a, c, next, point]);
-      surface.face([c, d, next]);
-    }
-  });
+  surface.border(inner, outer, true);
   let previous = outer;
   for (let step = 1; step <= 5; step++) {
     const angle = step * Math.PI / 10;

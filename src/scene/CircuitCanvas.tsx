@@ -41,7 +41,7 @@ export function CircuitCanvas() {
       <hemisphereLight args={['#fffdf9', '#c6cbd2', 1.04]} />
       <directionalLight position={[-60, 95, -25]} intensity={1.45} />
       <directionalLight position={[20, 30, 88]} color="#e3efff" intensity={0.56} />
-      <pointLight position={[-52, 74, -44]} intensity={14500} />
+      <pointLight position={[-68, 83, -32]} intensity={15900} />
       <StudioShadow />
       <Breadboard />
     </Canvas>

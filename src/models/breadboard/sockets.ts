@@ -1,35 +1,38 @@
 import { BREADBOARD_SPEC as board, SOCKET as s, columnX, mainRowZ, railX, railZ } from '../../data/breadboardSpec';
-import { rectangle, Surface } from './Surface';
+import { clipped, rectangle, Surface, type Point } from './Surface';
 
 function socket(plastic: Surface, metal: Surface, x: number, z: number) {
-  const ring = (width: number, depth: number) => rectangle(x, board.topY - depth, z, width);
+  const ring = (width: number, depth: number) =>
+    clipped(x, board.topY - depth, z, width, width, s.corner * width / s.mouth);
   const mouth = ring(s.mouth, 0);
   const lip = ring(s.lip, s.lipDepth);
+  const shoulder = ring(s.shoulder, s.shoulderDepth);
   const throat = ring(s.throat, s.taperDepth);
   const wall = ring(s.throat, s.wallDepth);
   const floor = ring(s.throat, s.depth);
-  plastic.band(ring(board.pitchMm, 0), mouth);
+  plastic.border(rectangle(x, board.topY, z, board.pitchMm), mouth, false);
   plastic.band(mouth, lip, 1, 0.94);
-  plastic.band(lip, throat, 0.94, 0.49);
+  plastic.band(lip, shoulder, 0.94, 0.52);
+  plastic.band(shoulder, throat, 0.52, 0.32);
   plastic.band(throat, wall, 0.32, 0.046);
   plastic.band(wall, floor, 0.046, 0.008);
   plastic.face(floor, 0.008);
 
   // Folded opposed spring leaves. Rotate the clip across the rail bus.
   for (const sign of [-1, 1]) {
-    const edge = (gap: number, depth: number) => {
+    const edge = (gap: number, depth: number): [Point, Point] => {
       const dx = sign * gap / 2;
       const dz = sign * s.springWidth / 2;
       const y = board.topY - depth;
       return Math.abs(z) < board.mainWidth / 2
-        ? [[x + dx, y, z - dz], [x + dx, y, z + dz]] as const
-        : [[x + dz, y, z + dx], [x - dz, y, z + dx]] as const;
+        ? [[x + dx, y, z - dz], [x + dx, y, z + dz]]
+        : [[x + dz, y, z + dx], [x - dz, y, z + dx]];
     };
     const [a, b] = edge(s.throat, s.wallDepth);
     const [c, d] = edge(s.springGap, s.springDepth);
     const [e, f] = edge(s.throat, s.depth);
-    metal.face([[...b], [...a], [...c], [...d]], 0.45, 0.24);
-    metal.face([[...d], [...c], [...e], [...f]], 0.18, 0.025);
+    metal.face([b, a, c, d], 0.45, 0.24);
+    metal.face([d, c, e, f], 0.18, 0.025);
   }
 }
 
