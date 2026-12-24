@@ -6,53 +6,104 @@ import {
 } from 'three';
 import type { Finish } from '../models/electronics/geometry';
 
-function print(finish: Finish) {
+/** All parameters that affect generated finish textures, included in the cache key. */
+export const PRINT_SPEC = {
+  width: 1024,
+  height: 512,
+  wrap: {
+    background: '#161821',
+    stripe: '#b8bdc8',
+    stripeX: 188,
+    stripeWidth: 136,
+    notchX: 221,
+    notchWidth: 70,
+    notchHeight: 18,
+    notchRadius: 9,
+    notchYs: [85, 256, 427],
+    font: 'bold 62px sans-serif',
+    ink: '#c4c7cd',
+    textXs: [72, 444, 728, 914],
+    textYs: [130, 382],
+    maxWidth: 219,
+  },
+  shadow: {
+    stops: [
+      [0, '#0009'],
+      [0.55, '#0005'],
+      [1, '#0000'],
+    ],
+  },
+  ink: {
+    font: 'bold 320px monospace',
+    color: '#969791',
+    x: 512,
+    y: 256,
+    maxWidth: 935,
+  },
+} as const;
+
+export type FinishTextures = Map<string, CanvasTexture>;
+
+/** Cache key covers mode, printed text and every visual parameter in PRINT_SPEC. */
+export function finishCacheKey(finish: Finish): string {
+  const mode = finish.startsWith('wrap:') ? 'wrap' : finish === 'shadow' ? 'shadow' : 'ink';
+  const text = finish.includes(':') ? (finish.split(':')[1] ?? '') : '';
+  return JSON.stringify([mode, text, PRINT_SPEC]);
+}
+
+function print(finish: Finish, textures: FinishTextures) {
+  const mode = finish.startsWith('wrap:') ? 'wrap' : finish === 'shadow' ? 'shadow' : 'ink';
+  const text = finish.includes(':') ? (finish.split(':')[1] ?? '') : '';
+  const key = finishCacheKey(finish);
+  const cached = textures.get(key);
+  if (cached) return cached;
+
   const canvas = document.createElement('canvas');
-  canvas.width = 1024;
-  canvas.height = 512;
+  canvas.width = PRINT_SPEC.width;
+  canvas.height = PRINT_SPEC.height;
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Missing canvas');
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  const text = finish.split(':')[1] ?? '';
-  if (finish.startsWith('wrap:')) {
-    ctx.fillStyle = '#161821';
-    ctx.fillRect(0, 0, 1024, 512);
-    ctx.fillStyle = '#b8bdc8';
-    ctx.fillRect(188, 0, 136, 512);
-    for (const y of [85, 256, 427]) {
-      ctx.fillStyle = '#21232b';
+  if (mode === 'wrap') {
+    const spec = PRINT_SPEC.wrap;
+    ctx.fillStyle = spec.background;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = spec.stripe;
+    ctx.fillRect(spec.stripeX, 0, spec.stripeWidth, canvas.height);
+    for (const y of spec.notchYs) {
+      ctx.fillStyle = spec.background;
       ctx.beginPath();
-      ctx.roundRect(221, y - 9, 70, 18, 9);
+      ctx.roundRect(spec.notchX, y - spec.notchHeight / 2, spec.notchWidth, spec.notchHeight, spec.notchRadius);
       ctx.fill();
     }
-    ctx.font = 'bold 62px sans-serif';
-    ctx.fillStyle = '#c4c7cd';
-    for (const x of [72, 444, 728, 914]) {
-      for (const y of [130, 382]) {
+    ctx.font = spec.font;
+    ctx.fillStyle = spec.ink;
+    for (const x of spec.textXs) {
+      for (const y of spec.textYs) {
         ctx.save();
         ctx.translate(x, y);
         ctx.rotate(-Math.PI / 2);
-        ctx.fillText(text, 0, 0, 219);
+        ctx.fillText(text, 0, 0, spec.maxWidth);
         ctx.restore();
       }
     }
-  } else if (finish === 'shadow') {
-    ctx.scale(1024, 512);
+  } else if (mode === 'shadow') {
+    ctx.scale(canvas.width, canvas.height);
     const grad = ctx.createRadialGradient(0.5, 0.5, 0, 0.5, 0.5, 0.5);
-    grad.addColorStop(0, '#0009');
-    grad.addColorStop(0.55, '#0005');
-    grad.addColorStop(1, '#0000');
+    for (const [stop, color] of PRINT_SPEC.shadow.stops) grad.addColorStop(stop, color);
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 1, 1);
   } else {
-    ctx.font = 'bold 320px monospace';
-    ctx.fillStyle = '#969791';
-    ctx.fillText(text, 512, 256, 935);
+    const spec = PRINT_SPEC.ink;
+    ctx.font = spec.font;
+    ctx.fillStyle = spec.color;
+    ctx.fillText(text, spec.x, spec.y, spec.maxWidth);
   }
   const map = new CanvasTexture(canvas);
   map.colorSpace = SRGBColorSpace;
   map.anisotropy = 8;
+  textures.set(key, map);
   return map;
 }
 
@@ -74,7 +125,8 @@ export function softboxes() {
   map.colorSpace = SRGBColorSpace;
   return map;
 }
-export function finishMaterial(finish: Finish, studio: CanvasTexture) {
+
+export function finishMaterial(finish: Finish, studio: CanvasTexture, textures: FinishTextures) {
   const metal = finish === 'metal';
   const transparent = finish.startsWith('ink:') || finish === 'shadow';
   return new MeshStandardMaterial({
@@ -89,7 +141,7 @@ export function finishMaterial(finish: Finish, studio: CanvasTexture) {
         : finish === 'epoxy' || finish === 'rubber'
           ? 0.69
           : 0.32,
-    map: transparent || finish.startsWith('wrap:') ? print(finish) : null,
+    map: transparent || finish.startsWith('wrap:') ? print(finish, textures) : null,
     transparent,
     depthWrite: !transparent,
   });

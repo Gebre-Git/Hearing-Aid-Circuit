@@ -3,7 +3,7 @@ import { Ky038 } from './Ky038';
 import { pcb, previewTransform } from './ky038/spec';
 import { useEffect, useMemo } from 'react';
 import { circuitData } from '../data/circuitData';
-import { finishMaterial, softboxes } from '../materials/electronics';
+import { finishMaterial, softboxes, type FinishTextures } from '../materials/electronics';
 import { Parts, shadow } from './electronics/geometry';
 import { addDip } from './electronics/dip';
 import { addSamples } from './electronics/preview';
@@ -25,24 +25,26 @@ function assembly() {
     shadow(parts, new Vector3(0, -pcb.clearance, 2).applyMatrix4(previewTransform()), 21, 10);
   }
   const studio = softboxes();
+  const textures: FinishTextures = new Map();
   const meshes = parts
     .build()
-    .map(({ geometry, finish }) => ({ geometry, finish, material: finishMaterial(finish, studio) }));
-  return { meshes, studio };
+    .map(({ geometry, finish }) => ({ geometry, finish, material: finishMaterial(finish, studio, textures) }));
+  return { meshes, studio, textures };
 }
 
 export function Electronics() {
-  const { meshes, studio } = useMemo(() => assembly(), []);
+  const { meshes, studio, textures } = useMemo(() => assembly(), []);
   useEffect(
     () => () => {
       studio.dispose();
+      for (const map of textures.values()) map.dispose();
+      textures.clear();
       for (const { geometry, material } of meshes) {
         geometry.dispose();
-        material.map?.dispose();
         material.dispose();
       }
     },
-    [meshes, studio],
+    [meshes, studio, textures],
   );
   return (
     <group dispose={null}>
