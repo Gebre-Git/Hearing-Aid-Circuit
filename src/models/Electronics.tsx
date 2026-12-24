@@ -1,3 +1,4 @@
+import {ExternalDevices} from './ExternalDevices';
 import { Ky038 } from './Ky038';
 import { pcb, previewTransform } from './ky038/spec';
 import { useEffect, useMemo } from 'react';
@@ -45,6 +46,7 @@ export function Electronics() {
   );
   return (
     <group dispose={null}>
+      {import.meta.env.DEV && <ExternalDevices studio={studio}/>}
       {import.meta.env.DEV && <Ky038 studio={studio} transform={previewTransform()} />}
       {meshes.map(({ geometry, material, finish }) => (
         <mesh key={finish} geometry={geometry} material={material} />

@@ -29,6 +29,9 @@ function tray(parts:Batch){
 function cell(parts:Batch,{direction,center,z,pos,neg}:typeof cells[number]){
  // Turned profiles use local Y as the cell axis, pointing toward positive.
  const pose=new Matrix4().makeRotationY(direction===1?0:Math.PI).multiply(new Matrix4().makeRotationZ(-Math.PI/2)).setPosition(center);
+ for(const angle of [0,Math.PI/2]){
+ parts.add(block(4.2,0.82,0.05).rotateZ(angle).translate(0,18.1,7.265).rotateY(-Math.PI/2),'polymer','#18181d',pose);
+ }
  parts.add(new CylinderGeometry(h.cellRadius,h.cellRadius,37.6,64,1,true).translate(0,-5.65,0),'label','#ffffff',pose);
  parts.add(turned([[7.25,13.15],[7.25,23.18],[7.2,23.48],[7.04,23.69],[6.76,23.78],[5.86,23.78],[5.74,23.6]]),'gold','#ffbd46',pose);
  parts.add(turned([[5.85,-24.99],[6.75,-24.99],[7.07,-24.91],[7.22,-24.7],[7.25,-24.45]]),'polymer','#15151a',pose);
