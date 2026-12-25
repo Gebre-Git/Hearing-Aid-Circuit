@@ -5,33 +5,35 @@ import { OrbitControls } from '@react-three/drei';
 import { Vector3 } from 'three';
 import { Breadboard } from '../models/Breadboard';
 import { StudioShadow } from './StudioShadow';
-import { CAMERA_FOV, CAMERA_MIN_DISTANCE, framingFit, resizeDistance } from './cameraFraming';
+import {
+  ASSEMBLY_TARGET,
+  CAMERA_FOV,
+  CAMERA_MAX_DISTANCE,
+  CAMERA_MIN_DISTANCE,
+  framingFit,
+  resizeDistance,
+} from './cameraFraming';
 
-// Include the upright development sample without changing production framing.
-const dev = import.meta.env.DEV;
-const target = new Vector3(dev ? -11 : 0, dev ? 6 : 0, 0);
-const fov = CAMERA_FOV;
-const minDistance = CAMERA_MIN_DISTANCE;
-const maxDistance = dev ? 1450 : 650;
+const target = new Vector3(ASSEMBLY_TARGET.x, ASSEMBLY_TARGET.y, ASSEMBLY_TARGET.z);
 
 function StudioCamera() {
-  const { camera, size } = useThree();
+  const { camera, size, invalidate } = useThree();
   const previous = useRef(0);
   const controls = useRef<ComponentRef<typeof OrbitControls>>(null);
   useLayoutEffect(() => {
-    // Minimum visible spans in mm, allowing for foreshortening and the near corner.
-    const fit = framingFit(size.width, size.height, dev);
+    const fit = framingFit(size.width, size.height);
     const focus = controls.current?.target ?? target;
     const offset = camera.position.clone().sub(focus);
-    const distance = resizeDistance(offset.length(), fit, previous.current, maxDistance);
+    const distance = resizeDistance(offset.length(), fit, previous.current);
     camera.position.copy(offset.setLength(distance)).add(focus);
     camera.lookAt(focus);
     previous.current = fit;
-  }, [camera, size.width, size.height]);
+    invalidate();
+  }, [camera, invalidate, size.width, size.height]);
 
   return (
     <OrbitControls ref={controls} makeDefault target={target} enableDamping dampingFactor={0.1}
-      minDistance={minDistance} maxDistance={maxDistance} zoomToCursor />
+      minDistance={CAMERA_MIN_DISTANCE} maxDistance={CAMERA_MAX_DISTANCE} zoomToCursor />
   );
 }
 
@@ -39,7 +41,7 @@ export function CircuitCanvas() {
   return (
     <Canvas frameloop="demand" dpr={[1, 2]} gl={{ antialias: true }}
       style={{ background: 'radial-gradient(ellipse at 42% 34%, #f3f4f5, #c3c9cf)' }}
-      camera={{ position: [41, 135, 125], fov, near: 0.15, far: dev ? 1800 : 1200 }}>
+      camera={{ position: [41, 135, 125], fov: CAMERA_FOV, near: 0.15, far: 1600 }}>
       <StudioCamera />
       <hemisphereLight args={['#fffdf9', '#c6cbd2', 1.04]} />
       <directionalLight position={[-60, 95, -25]} intensity={1.45} />
