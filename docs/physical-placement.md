@@ -19,7 +19,7 @@ Generated from the immutable `src/data/circuitsnerd.json` by `src/utils/physical
 | `c_13` | resistor (10 kΩ) | p1=E3, p2=bn_1 | p1=E3, p2=bn_1 | 2.4 | 0 | 90° | 28.20 mm | wire-derived |
 | `c_16` | capacitor (10 µF) | neg=C3, pos=C2 | neg=C3, pos=C2 | 3 | 0.15 | 0° | — | wire-derived |
 | `c_18` | resistor (10 kΩ) | p1=H3, p2=bp_2 | p1=H3, p2=bp_2 | 5.2 | 0 | 90° | 12.76 mm | mounted |
-| `c_20` | snd_ky038 (—) | ao=G5, gnd=tn_4, vcc=tp_3 | ao=-, gnd=-, vcc=- | 3 | 0 | 0° | — | external-pose |
+| `c_20` | snd_ky038 (—) | ao=G5, gnd=tn_4, vcc=tp_3 | ao=H5, gnd=H6, vcc=H7, do=H8 | 3 | 0 | 0° | — | mounted |
 | `c_27` | capacitor (10 µF) | neg=E5, pos=E4 | neg=E5, pos=E4 | 3 | 0 | 0° | — | mounted |
 | `c_28` | resistor (100 kΩ) | p1=H4, p2=bp_3 | p1=H4, p2=bp_3 | 2.4 | 0 | 90° | 12.76 mm | mounted |
 | `c_30` | resistor (47 kΩ) | p1=G26, p2=G25 | p1=G26, p2=J25 | 2.4 | 0 | 180° | 8.03 mm | equivalent-substitution |
@@ -58,7 +58,13 @@ Every substitution preserves `terminalStripId()` (same column strip or same cont
 
 - **c_30:** G26/J25 = 8.032 mm ≥ 7.6 mm. Body clearance: 0.43 mm to `c_33`, 1.95 mm to `c_39`, and clear of the `c_3` DIP exclusion box. F26 is reserved by the DIP pin `c_3.n1`.
 - **c_63 / c_64:** original centers 5.08 mm apart with 6.3 mm cans overlap. Selected `c_63` A12/A13 (elevation 3 mm, tilt +0.13 rad) and `c_64` D12/E13 (elevation 5.2 mm, tilt -0.13 rad) give 7.62 mm center separation (1.32 mm clearance) and vertical clearance above the LM386 lid (base at Y = 14.7 mm vs. lid top 13.34 mm). Tilt alone cannot fix adjacent-column overlap because mid-height centers remain 5.08 mm apart.
-- **c_20:** H4–H7 preview anchors conflict with `c_28.H4` and would short unrelated strips. Off-board pose at (-10, 11.9, 38) mm clears the breadboard, battery holder and speaker. AO→G5, GND→tn_4, VCC→tp_3 via a 3-conductor insulated harness; DO insulated and open.
+- **c_20 (direct upright mount):** header order AO/G/+/DO maps to H5/H6/H7/H8, matching `headerAnchors()` and the photographed silkscreen. Pose translation (-22.86, 11.9, 5.09) mm; pin tips reach Y = 5.9 mm (3.6 mm insertion into 4.8 mm deep sockets). H4 is avoided (`c_28.H4`); H5–H8/I6/I7 are single-occupancy.
+  - AO at H5 shares column 5 lower strip with G5, so `w_26` is realized internally with **no redundant insulated wire** (trace `c_w_26`, kind `internal-strip`).
+  - GND at H6 shares column 6 lower strip with I6; jumper `j_w_25` I6→tn_4 realizes `w_25`.
+  - VCC at H7 shares column 7 lower strip with I7; jumper `j_w_24` I7→tp_3 realizes `w_24`.
+  - DO at H8 is inserted in an isolated column 8 lower strip with no wire or jumper.
+  - Mechanical: PCB x [-30.16, -15.56], z [3.84, 5.09], y [11.9, 45.9] mm; 0.24 mm z-gap to LM386 exclusion box (2.34 mm x-overlap, 1.44 mm y-overlap); header housing z [5.15, 7.67]; trimmer y [24.83, 34.77]; capsule center (-22.86, 40.54, 10.14), radius 4.8 mm. No body intersections reported.
+  - The 24 mm header-pin spacing (4 × 2.54 mm) and upright orientation follow `ky038/spec.ts`; no module rotation is applied.
 - **c_27:** mounted E4/E5 retained; w_81 (E4→F5) and w_82 (E5→F4) flagged `c27-trough-crossing` for Stage 5 insulated over/under routing.
 - **c_54:** pos at D26; neg lead elevated and spliced to insulated extension `w_56` ending at G11 (40.16 mm span avoided as a radial body stretch). One additional physical conductor `ext_c_54_neg_lead` records the cap-lead-to-splice segment.
 - **c_45 / J15:** `c_45.pos` stays at mounted J15; `w_46` moved to F15, eliminating shared physical occupancy (J15 now single occupant).
@@ -72,26 +78,30 @@ Every substitution preserves `terminalStripId()` (same column strip or same cont
 | Breadboard jumpers | 10 | `j_w_12`, `j_w_17`, `j_w_29`, `j_w_46` (F15), `j_w_47`, `j_w_57`, `j_w_58`, `j_w_59`, `j_w_68`, `j_w_69` |
 | Direct component leads | 23 | `c_w_*` for mounted passives, DIP pins, and unmounted passives (including `c_54.pos`) |
 | External device cables | 4 | `c_65.pos`→C13, `c_65.neg`→tn_19, `c_70.pos`→tp_1, `c_70.neg`→tn_1 |
-| KY-038 harness | 3 | AO→G5 (`w_26`), G→tn_4 (`w_25`), +→tp_3 (`w_24`) |
+| KY-038 board jumpers | 2 | `j_w_25` I6→tn_4, `j_w_24` I7→tp_3 |
+| Internal-strip traces | 1 | `c_w_26` (`w_26`): AO at H5 reaches G5 via column 5 lower strip (no physical insulated conductor) |
 | Mounted component extensions | 2 | `c_27` w_81 E4→F5, w_82 E5→F4 (crossing group) |
 | Extensions | 2 | `c_w_56` (`c_54.neg`→G11) + additional `ext_c_54_neg_lead` (elevated cap lead splice) |
-| **Total physical conductors** | **44** | All 43 source wire IDs accounted for; +1 additional lead-splice extension |
+| **Total conductor records** | **44** | All 43 source wire IDs accounted for +1 `ext_c_54_neg_lead`; 43 physical conductors (`w_26` internal strip) |
 
 ## Collision diagnostics
 
-`validatePlacement()` reports **0 errors and 0 warnings**: duplicate physical sockets and rail aliases, minimum resistor spans (≥7.6 mm), capacitor body clearance (0.3 mm margin), DIP exclusion boxes (9.66 × 6.34 × 3.84 mm + margin), KY-038 PCB/trimmer clearance, external-box/breadboard clearance, body-below-board, and finite anchors/transforms.
+`validatePlacement()` reports **0 errors and 0 warnings**: duplicate physical sockets and rail aliases, minimum resistor spans (≥7.6 mm), capacitor body clearance (0.3 mm margin), DIP exclusion boxes (9.66 × 6.34 × 3.84 mm + margin), oriented KY-038 PCB/header/trimmer/capsule boxes, lead-vs-unrelated-body intersections, external-box/breadboard clearance, body-below-board, and finite anchors/transforms.
 
-Approximations: tilted-cylinder and capsule separations are sampled at 13 points along the body axis (1 mm steps); resistor bodies use the 6.32 mm envelope from `passives.ts`, electrolytics use radii 2.45/3.15 mm and heights 9/11.6 mm, ceramics use a 2.66 mm radius disc. Insulated harness/jumper mutual intersections are not checked (Stage 5 routing).
+Mechanical checks: `c_64` base Y = 14.7 mm clears LM386 lid (13.34 mm) by 1.36 mm and its pos lead D12 is 2.54 mm from LM386 pin E12 on the same N3 strip; `c_30` body clears `c_33` by 0.43 mm, `c_39` by 1.95 mm, and the `c_3` DIP box; `c_54.neg` has no direct socket insertion and joins `w_56` above the board; `c_49` 33.04 mm span gives ~13.36 mm straight leads (≤45 mm threshold) and 0.34 mm vertical clearance over the `c_3` lid. All reserved jumper sockets (F15, C13, I6, I7) are single-occupancy.
+
+Approximations: tilted-cylinder and capsule separations are sampled at 13 points along the body axis (1 mm steps); resistor bodies use the 6.32 mm envelope from `passives.ts`, electrolytics use radii 2.45/3.15 mm and heights 9/11.6 mm, ceramics use a 2.66 mm radius disc; KY-038 parts use axis-aligned boxes in the mount frame (capsule approximated as a box). Insulated jumper mutual intersections and the exact `c_54` splice tube are deferred to Stage 5.
 
 ## Electrical equivalence
 
-`electricalEquivalence()` independently reconstructs pin groups from the physical plan (breadboard strips/rails, selected direct holes, jumpers, harness, extensions) and compares exact pin memberships with `buildNetlist(circuitData)`: **63 pins, 0 mismatches**. No new shorts, no lost connections, no polarity reversals, no unintended joins to floating terminals.
+`electricalEquivalence()` independently reconstructs pin groups from the physical plan (breadboard strips/rails, selected direct holes, jumpers, internal strip trace, extensions) and compares exact pin memberships with `buildNetlist(circuitData)` plus the direct-mounted 4th header pin: **64 physical pins (16 DIP + 40 passive + 4 KY-038 + 2 battery + 2 speaker), 0 mismatches**. Earlier 63-pin count omitted `c_20.do` because that pin is not present in `circuitsnerd.json`; it is now included as an isolated singleton (`c_20.do` at H8). Intentionally isolated pins: `c_16.pos`, `c_18.p1`, `c_2.g1`, `c_2.byp`, `c_20.do`. No new shorts, lost connections, polarity reversals, or unintended joins.
 
-Pre-existing electrical design issues remain documented, not repaired: isolated `c_16.pos`, `c_18.p1`, `c_2.g1`, `c_2.byp`; unknown `c_41`/`c_60` capacitance; possible `c_27` electrolytic polarity uncertainty; `bp_*` is a ~3 V bias rail; KY-038 `do` unused.
+Pre-existing electrical design issues remain documented, not repaired: those five isolated pins; unknown `c_41`/`c_60` capacitance; possible `c_27` electrolytic polarity uncertainty; `bp_*` is a ~3 V bias rail.
 
 ## Remaining uncertainties
 
-- Off-board module support for `c_20` (harness-suspended pose) and mechanical mounting of external cables are visual approximations; no stand or bracket is modeled.
+- The upright KY-038 PCB rests on its bent header pins inserted into H5–H8; mechanical stability of the tall PCB/capsule is inferred from the prototype photo (no bracket modeled).
+- The 0.24 mm z-gap between the KY-038 PCB and LM386 exclusion box is tight; final tube/body detailing should preserve it.
 - `c_27` trough-crossing jumpers require insulated crossing geometry in Stage 5.
 - Long direct leads (`c_13` 28.20 mm, `c_49` 33.04 mm) are within the 45 mm feasibility threshold but should be formed with realistic bends in Stage 5.
 - The 0.34 mm vertical clearance between `c_49` and the `c_3` DIP lid, and 0.54 mm horizontal clearance between `c_60` and `c_63`, are tight; final wire/lead tubes may need local route refinement.
