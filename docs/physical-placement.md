@@ -66,7 +66,7 @@ Every substitution preserves `terminalStripId()` (same column strip or same cont
   - Mechanical: PCB x [-30.16, -15.56], z [3.84, 5.09], y [11.9, 45.9] mm; 0.24 mm z-gap to LM386 exclusion box (2.34 mm x-overlap, 1.44 mm y-overlap); header housing z [5.15, 7.67]; trimmer y [24.83, 34.77]; capsule center (-22.86, 40.54, 10.14), radius 4.8 mm. No body intersections reported.
   - The 24 mm header-pin spacing (4 × 2.54 mm) and upright orientation follow `ky038/spec.ts`; no module rotation is applied.
 - **c_27:** mounted E4/E5 retained; w_81 (E4→F5) and w_82 (E5→F4) flagged `c27-trough-crossing` for Stage 5 insulated over/under routing.
-- **c_54:** pos at D26; neg lead elevated and spliced to insulated extension `w_56` ending at G11 (40.16 mm span avoided as a radial body stretch). One additional physical conductor `ext_c_54_neg_lead` records the cap-lead-to-splice segment.
+- **c_54:** pos at D26; neg lead terminates at elevated splice anchor (22.51, 10.8, -6.35) mm above the board, where insulated extension `w_56` will join in Stage 5 to reach G11 (40.16 mm radial stretch avoided). One additional physical conductor `ext_c_54_neg_lead` records the cap-lead-to-splice segment.
 - **c_45 / J15:** `c_45.pos` stays at mounted J15; `w_46` moved to F15, eliminating shared physical occupancy (J15 now single occupant).
 - **c_18 / c_13 / c_28:** `c_18` elevated 5.2 mm to clear the long resistor bodies of `c_13` and `c_28` vertically (0.36 mm gap).
 - **c_49:** B26 + bp_25 at elevation 5.4 mm clears `c_39` (3.90 mm horizontal) and passes over the `c_3` DIP lid (0.34 mm vertical).

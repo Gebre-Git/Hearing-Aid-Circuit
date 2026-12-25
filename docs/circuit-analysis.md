@@ -198,8 +198,8 @@ span is eight ordinary intervals plus 7.62 mm, centered on Z=0.
 Only c_2 and c_3 are mounted in production. Both notches face column 1.
 The dimple identifies pin 1 at F9 and F25 respectively. The generic dual
 op-amp legend describes function only. No vendor or exact model is inferred.
-The passive examples in src/models/electronics/preview.ts are independent
-development samples with no netlist meaning. Their placement is illustrative.
+Development-only passive samples were removed in Stage 4B; all rendered
+passives now derive from the deterministic plan in docs/physical-placement.md.
 
 All dimensions below are inferred in mm. DIP bodies are approximately
 9.7 × 6.4 with 2.54 pin pitch and 7.62 between rows. Axial bodies are
