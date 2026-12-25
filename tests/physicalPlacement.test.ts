@@ -7,7 +7,11 @@ import {
   coverageSummary,
   electricalEquivalence,
   externalPoses,
+  KY038_HEADER_ORDER,
+  KY038_MOUNT,
+  ky038Bodies,
 } from '../src/utils/physicalPlacement';
+import { headerAnchors, pcb as kyPcb } from '../src/models/ky038/spec';
 import { physicalSocketId, terminalStripId } from '../src/utils/socketOccupancy';
 
 const plan = buildPhysicalPlacement();
@@ -65,15 +69,36 @@ describe('known physical constraints', () => {
     expect(plan.diagnostics.filter((d) => d.code === 'BODY_COLLISION' || d.code === 'DIP_EXCLUSION')).toEqual([]);
   });
 
-  it('keeps c_20 off-board with a harness and DO unconnected', () => {
+  it('mounts c_20 upright directly on H5-H8 with AO/G/+/DO order and isolated DO', () => {
     const p = byId.get('c_20');
-    expect(p?.endpoints.every((e) => e.selectedHole === undefined)).toBe(true);
+    expect(p?.source).toBe('mounted');
+    expect(KY038_HEADER_ORDER.map((h) => [h.pin, h.hole])).toEqual([
+      ['ao', 'H5'], ['gnd', 'H6'], ['vcc', 'H7'], ['do', 'H8'],
+    ]);
+    expect(p?.endpoints.map((e) => [e.pinId, e.selectedHole])).toEqual([
+      ['ao', 'H5'], ['gnd', 'H6'], ['vcc', 'H7'], ['do', 'H8'],
+    ]);
+    const anchors = headerAnchors(externalPoses().c_20);
+    KY038_HEADER_ORDER.forEach(({ hole }, i) => {
+      expect(anchors[i]?.insertion.distanceTo(insertionPosition(hole))).toBeLessThan(1e-6);
+      expect(anchors[i]?.tip.y).toBeCloseTo(BREADBOARD_SPEC.topY - 3.6, 6);
+    });
     expect(p?.endpoints.find((e) => e.pinId === 'ao')?.originalHole).toBe('G5');
     expect(p?.endpoints.find((e) => e.pinId === 'gnd')?.originalHole).toBe('tn_4');
     expect(p?.endpoints.find((e) => e.pinId === 'vcc')?.originalHole).toBe('tp_3');
-    expect(p?.endpoints.find((e) => e.pinId === 'do')).toBeUndefined();
-    expect(plan.conductors.filter((c) => c.kind === 'harness')).toHaveLength(3);
-    expect(externalPoses().c_20.elements[14]).toBeGreaterThan(BREADBOARD_SPEC.width / 2);
+    expect(p?.endpoints.find((e) => e.pinId === 'do')?.wireIds).toEqual([]);
+    expect(electricalEquivalence(plan).isolated).toContain('c_20.do');
+    expect(plan.conductors.find((c) => c.id === 'c_w_26')).toMatchObject({ kind: 'internal-strip', sourceWireIds: ['w_26'] });
+    expect(plan.conductors.find((c) => c.id === 'j_w_24')).toMatchObject({ from: { holeId: KY038_MOUNT.vccJumper }, to: { holeId: 'tp_3' } });
+    expect(plan.conductors.find((c) => c.id === 'j_w_25')).toMatchObject({ from: { holeId: KY038_MOUNT.groundJumper }, to: { holeId: 'tn_4' } });
+    expect(terminalStripId(KY038_MOUNT.groundJumper)).toBe(terminalStripId(KY038_MOUNT.gnd));
+    expect(terminalStripId(KY038_MOUNT.vccJumper)).toBe(terminalStripId(KY038_MOUNT.vcc));
+    for (const hole of ['H5', 'H6', 'H7', 'H8', 'I6', 'I7'] as const) {
+      expect(plan.occupancy.sockets.get(physicalSocketId(hole))).toHaveLength(1);
+    }
+    const bodies = ky038Bodies(externalPoses().c_20);
+    expect(bodies.map((b) => b.id)).toEqual(['c_20:pcb', 'c_20:header', 'c_20:trimmer', 'c_20:capsule']);
+    expect(bodies[0]?.minY).toBeCloseTo(BREADBOARD_SPEC.topY + kyPcb.clearance, 6);
   });
 
   it('preserves c_27 mounted leads and flags crossing extensions', () => {
@@ -101,11 +126,29 @@ describe('collision and electrical validation', () => {
     }
   });
 
-  it('preserves exact pin-group electrical equivalence with the derived netlist', () => {
+  it('preserves exact pin-group electrical equivalence for all 64 physical pins', () => {
     const result = electricalEquivalence(plan);
-    expect(result.pinCount).toBeGreaterThan(50);
+    expect(result.pinCount).toBe(64);
     expect(result.mismatches).toEqual([]);
     expect(result.equivalent).toBe(true);
+    expect(result.isolated.sort()).toEqual(['c_16.pos', 'c_18.p1', 'c_2.byp', 'c_2.g1', 'c_20.do']);
+  });
+
+  it('classifies all 43 source wires without a redundant AO jumper', () => {
+    const kinds = plan.conductors.reduce<Record<string, number>>((acc, c) => {
+      acc[c.kind] = (acc[c.kind] ?? 0) + 1;
+      return acc;
+    }, {});
+    expect(kinds).toEqual({
+      jumper: 12,
+      'direct-lead': 23,
+      'external-cable': 4,
+      'mounted-extension': 2,
+      extension: 2,
+      'internal-strip': 1,
+    });
+    expect(plan.conductors).toHaveLength(44);
+    expect(plan.conductors.filter((c) => c.sourceWireIds.includes('w_26'))).toHaveLength(1);
   });
 
   it('substitutes only within equivalent terminal strips', () => {

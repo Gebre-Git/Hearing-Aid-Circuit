@@ -3,7 +3,7 @@ import { BREADBOARD_SPEC, insertionPosition } from '../data/breadboardSpec';
 import { circuitData } from '../data/circuitData';
 import { pcb as kyPcb } from '../models/ky038/spec';
 import { holder as batterySpec, preview as externalPreview, speakerDiameter } from '../models/external/spec';
-import type { BreadboardHoleId, CircuitData, ComponentType } from '../types/circuit';
+import type { BreadboardHoleId, CircuitData, ComponentType, Ky038Pin } from '../types/circuit';
 import { buildNetlist, connectBreadboardStrips, holeKey, pinKey } from './circuitConnectivity';
 import {
   analyzeOccupancy,
@@ -23,7 +23,7 @@ export type PlacementSource =
   | 'equivalent-substitution'
   | 'external-pose';
 
-export type ConnectionMode = 'direct' | 'extension' | 'harness' | 'external-cable' | 'mounted-extension';
+export type ConnectionMode = 'direct' | 'extension' | 'external-cable' | 'mounted-extension';
 
 export interface PhysicalEndpoint {
   pinId: string;
@@ -67,7 +67,7 @@ export type ConductorNode = { compId: string; pinId: string } | { holeId: Breadb
 export interface PlannedConductor {
   id: string;
   sourceWireIds: string[];
-  kind: 'jumper' | 'direct-lead' | 'extension' | 'harness' | 'external-cable' | 'mounted-extension';
+  kind: 'jumper' | 'direct-lead' | 'extension' | 'internal-strip' | 'external-cable' | 'mounted-extension';
   from: ConductorNode;
   to: ConductorNode;
   crossingGroup?: string;
@@ -98,6 +98,16 @@ export interface PhysicalPlacementPlan {
 const MIN_RESISTOR_SPAN_MM = 7.6;
 const MAX_DIRECT_LEAD_MM = 45;
 const BODY_MARGIN_MM = 0.3;
+
+/** Direct upright KY-038 header mount; jumper sockets share the H6/H7 strips. */
+export const KY038_MOUNT = {
+  ao: 'H5',
+  gnd: 'H6',
+  vcc: 'H7',
+  do: 'H8',
+  groundJumper: 'I6',
+  vccJumper: 'I7',
+} as const satisfies Record<Ky038Pin | 'do' | 'groundJumper' | 'vccJumper', BreadboardHoleId>;
 
 /** Board-side substitutions, all within the original terminal strip or rail. */
 export const WIRE_SUBSTITUTIONS: readonly WireSubstitution[] = [
@@ -140,20 +150,34 @@ const JUSTIFICATION: Record<string, string> = {
   c_54: 'Pos lead at D26; neg lead elevated and spliced to insulated extension w_56 to G11.',
   c_63: 'Original A12/A13 with outward tilt +0.13 rad.',
   c_64: 'D12/E13 equivalent holes with elevation 5.2 mm and outward tilt -0.13 rad to clear c_63 and LM386.',
-  c_20: 'Off-board pose at Z=38 mm with AO/G/+ insulated harness to G5/tn_4/tp_3; H4-H7 preview avoided.',
+  c_20: 'Upright direct header mount at H5-H8 (AO/G/+/DO); I6->tn_4 and I7->tp_3 jumpers; AO reaches G5 via column 5 lower strip.',
   c_45: 'Mounted J15/J16 retained; w_46 jumper moved to F15 to remove shared socket.',
   c_65: 'External speaker at X=78 mm; positive cable w_66 moved to C13 for c_64 clearance.',
   c_70: 'External four-AA holder at X=-86 mm; output anchors wired to tp_1/tn_1.',
 };
 
-/** Off-board rigid poses; on-board bodies are derived from selected hole anchors. */
+/** Rigid poses for the direct-mounted KY-038 and the two off-board devices. */
 export function externalPoses() {
+  const headerCenter = insertionPosition('H6');
+  const nextPin = insertionPosition('H7');
   return {
-    c_20: new Matrix4().makeTranslation(-10, BREADBOARD_SPEC.topY + kyPcb.clearance, 38),
+    c_20: new Matrix4().makeTranslation(
+      (headerCenter.x + nextPin.x) / 2,
+      BREADBOARD_SPEC.topY + kyPcb.clearance,
+      headerCenter.z - kyPcb.pinZ,
+    ),
     c_65: new Matrix4().makeTranslation(externalPreview.speaker.x, externalPreview.speaker.y, externalPreview.speaker.z),
     c_70: new Matrix4().makeTranslation(externalPreview.battery.x, externalPreview.battery.y, externalPreview.battery.z),
   } as const;
 }
+
+/** Header pin order matches the photographed AO, G, +, DO silkscreen left-to-right. */
+export const KY038_HEADER_ORDER = [
+  { label: 'AO', pin: 'ao', hole: KY038_MOUNT.ao },
+  { label: 'G', pin: 'gnd', hole: KY038_MOUNT.gnd },
+  { label: '+', pin: 'vcc', hole: KY038_MOUNT.vcc },
+  { label: 'DO', pin: 'do', hole: KY038_MOUNT.do },
+] as const;
 
 function substitutedHole(wireId: string, side: 'from' | 'to', original: BreadboardHoleId): BreadboardHoleId {
   const chosen = WIRE_SUBSTITUTIONS.find((s) => s.wireId === wireId)?.[side];
@@ -227,7 +251,30 @@ export function buildPhysicalPlacement(data: CircuitData = circuitData): Physica
     }
   }
 
+  const kyOriginal = new Map<string, BreadboardHoleId>();
+  for (const w of data.w) {
+    if (w.fromComp === 'c_20' && isBreadboardHoleId(w.toPin)) kyOriginal.set(w.fromPin, w.toPin);
+    if (w.toComp === 'c_20' && isBreadboardHoleId(w.fromPin)) kyOriginal.set(w.toPin, w.fromPin);
+  }
+
   for (const wire of plannedWires) {
+    if (wire.fromComp === 'c_20' || wire.toComp === 'c_20') {
+      const original = data.w.find((w) => w.id === wire.id);
+      const originalBoard = original && isBreadboardHoleId(original.fromComp === 'c_1' ? original.fromPin : original.toPin)
+        ? (original.fromComp === 'c_1' ? original.fromPin : original.toPin) : undefined;
+      const boardPin = wire.toComp === 'c_1' ? wire.toPin : wire.fromPin;
+      if (!isBreadboardHoleId(boardPin)) throw new Error(`Unresolved KY-038 wire ${wire.id}`);
+      if (wire.id === 'w_24') {
+        conductors.push({ id: 'j_w_24', sourceWireIds: ['w_24'], kind: 'jumper', from: { holeId: KY038_MOUNT.vccJumper }, to: { holeId: boardPin }, note: 'VCC header pin at H7 shares column 7 lower strip with I7.' });
+      } else if (wire.id === 'w_25') {
+        conductors.push({ id: 'j_w_25', sourceWireIds: ['w_25'], kind: 'jumper', from: { holeId: KY038_MOUNT.groundJumper }, to: { holeId: boardPin }, note: 'GND header pin at H6 shares column 6 lower strip with I6.' });
+      } else if (wire.id === 'w_26') {
+        conductors.push({ id: 'c_w_26', sourceWireIds: ['w_26'], kind: 'internal-strip', from: { compId: 'c_20', pinId: 'ao' }, to: { holeId: KY038_MOUNT.ao }, note: 'AO pin inserted at H5; G5 lies on the same column 5 lower strip, so no separate insulated wire is needed.' });
+      }
+      const pin = wire.fromComp === 'c_20' ? wire.fromPin : wire.toPin;
+      if (originalBoard && isBreadboardHoleId(originalBoard)) kyOriginal.set(pin, originalBoard);
+      continue;
+    }
     const originalWire = data.w.find((w) => w.id === wire.id);
     const fromOriginal = isBreadboardHoleId(wire.fromPin) ? wire.fromPin : undefined;
     const toOriginal = isBreadboardHoleId(wire.toPin) ? wire.toPin : undefined;
@@ -250,8 +297,7 @@ export function buildPhysicalPlacement(data: CircuitData = circuitData): Physica
     const holeNode: ConductorNode = { holeId: component.boardHole };
     const from = fromBoard ? holeNode : compNode;
     const to = toBoard ? holeNode : compNode;
-    const kind = component.compId === 'c_20' ? 'harness'
-      : component.compId === 'c_65' || component.compId === 'c_70' ? 'external-cable'
+    const kind = component.compId === 'c_65' || component.compId === 'c_70' ? 'external-cable'
         : component.compId === 'c_54' && component.pinId === 'neg' ? 'extension'
           : data.c.find((c) => c.id === component.compId)?.mounted?.some((m) => m.pinId === component.pinId) ? 'mounted-extension'
             : 'direct-lead';
@@ -275,13 +321,24 @@ export function buildPhysicalPlacement(data: CircuitData = circuitData): Physica
     note: 'Capacitor lead joins insulated extension w_56 above the board; no direct socket insertion.',
   });
 
+  const kyEndpoints: PhysicalEndpoint[] = KY038_HEADER_ORDER.map(({ pin, hole }) => ({
+    pinId: pin,
+    originalHole: kyOriginal.get(pin),
+    selectedHole: hole,
+    anchor: insertionPosition(hole),
+    connection: 'direct',
+    wireIds: data.w
+      .filter((w) => (w.fromComp === 'c_20' && w.fromPin === pin) || (w.toComp === 'c_20' && w.toPin === pin))
+      .map((w) => w.id),
+  }));
+
   const components: ComponentPlacement[] = [];
   for (const component of data.c) {
     const info = ELEVATION[component.id] ?? { elevation: component.type === 'resistor' ? 2.4 : 3, tilt: 0, orientation: component.rotation ?? 0 };
     const mountedPins = new Map((component.mounted ?? []).map((m) => [m.pinId, m.holeId]));
     const keys = new Set<string>([...mountedPins.keys(), ...[...pinWires.keys()].filter((k) => k.startsWith(`${component.id}:`)).map((k) => k.slice(component.id.length + 1))]);
-    const endpoints: PhysicalEndpoint[] = [];
-    for (const pinId of [...keys].sort()) {
+    const endpoints: PhysicalEndpoint[] = component.id === 'c_20' ? kyEndpoints : [];
+    for (const pinId of component.id === 'c_20' ? [] : [...keys].sort()) {
       const originalMount = mountedPins.get(pinId);
       const wires = pinWires.get(`${component.id}:${pinId}`) ?? [];
       const originalHole = originalMount ?? originalPinWires.get(`${component.id}:${pinId}`);
@@ -293,9 +350,6 @@ export function buildPhysicalPlacement(data: CircuitData = circuitData): Physica
         if (originalMount) {
           selectedHole = originalMount;
           connection = 'mounted-extension';
-        } else if (component.id === 'c_20') {
-          selectedHole = undefined;
-          connection = 'harness';
         } else if (component.id === 'c_65' || component.id === 'c_70') {
           selectedHole = undefined;
           connection = 'external-cable';
@@ -316,9 +370,10 @@ export function buildPhysicalPlacement(data: CircuitData = circuitData): Physica
         wireIds: wires.map((w) => w.wireId),
       });
     }
-    const isExternal = component.id === 'c_20' || component.id === 'c_65' || component.id === 'c_70';
+    const isExternal = component.id === 'c_65' || component.id === 'c_70';
     const source: PlacementSource = component.id === 'c_1' ? 'board'
-      : isExternal ? 'external-pose'
+      : component.id === 'c_20' ? 'mounted'
+        : isExternal ? 'external-pose'
         : component.type === 'lm386' || component.type === 'opamp' ? 'fixed-dip'
         : component.mounted?.length ? 'mounted'
           : substitutions.some((s) => s.subject.startsWith(`${component.id}.`)) ? 'equivalent-substitution'
@@ -335,13 +390,16 @@ export function buildPhysicalPlacement(data: CircuitData = circuitData): Physica
       leadRouting: [
         ...(component.id === 'c_27' ? ['w_81 E4->F5 and w_82 E5->F4 cross at the trough; insulated crossing required in Stage 5.'] : []),
         ...(component.id === 'c_54' ? ['w_56 insulated extension from elevated neg lead to G11.'] : []),
-        ...(component.id === 'c_20' ? ['AO->G5, G->tn_4, +->tp_3 harness; DO insulated and open.'] : []),
+        ...(component.id === 'c_20' ? ['H5 AO internal strip to G5 (w_26); I6->tn_4 (w_25) and I7->tp_3 (w_24) jumpers; DO at H8 isolated.'] : []),
       ],
       ...(poses[component.id as keyof typeof poses] ? { pose: poses[component.id as keyof typeof poses] } : {}),
     });
   }
 
-  const occupancy = analyzeOccupancy({ ...data, w: plannedWires });
+  const occupancy = analyzeOccupancy(
+    { ...data, w: plannedWires },
+    [...KY038_HEADER_ORDER.map((h) => h.hole), KY038_MOUNT.groundJumper, KY038_MOUNT.vccJumper],
+  );
   diagnostics.push(...validatePlacement(components, conductors, occupancy, data, substitutions));
   return { components, conductors, substitutions, occupancy, diagnostics };
 }
@@ -349,6 +407,7 @@ export function buildPhysicalPlacement(data: CircuitData = circuitData): Physica
 interface Body {
   kind: 'dip' | 'capsule' | 'tilted-cylinder' | 'disc' | 'box';
   id: string;
+  owner: string;
   minY: number;
   maxY: number;
   center: { x: number; z: number };
@@ -369,7 +428,7 @@ function bodyOf(p: ComponentPlacement, data: CircuitData): Body | null {
   if (p.type === 'breadboard') return null;
   if (p.type === 'lm386' || p.type === 'opamp') {
     const center = endpoints.reduce((acc, e) => ({ x: acc.x + e.x / endpoints.length, z: acc.z + e.z / endpoints.length }), { x: 0, z: 0 });
-    return { kind: 'dip', id: p.id, center, halfX: 5.2, halfZ: 3.6, minY: BREADBOARD_SPEC.topY, maxY: BREADBOARD_SPEC.topY + 3.84 };
+    return { kind: 'dip', id: p.id, owner: p.id, center, halfX: 5.2, halfZ: 3.6, minY: BREADBOARD_SPEC.topY, maxY: BREADBOARD_SPEC.topY + 3.84 };
   }
   if (p.type === 'resistor') {
     if (!a || !b) return null;
@@ -377,7 +436,7 @@ function bodyOf(p: ComponentPlacement, data: CircuitData): Body | null {
     const ux = ((b.x - a.x) / length) * 3.16, uz = ((b.z - a.z) / length) * 3.16;
     const center = { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 };
     return {
-      kind: 'capsule', id: p.id, center,
+      kind: 'capsule', id: p.id, owner: p.id, center,
       a: { x: center.x - ux, z: center.z - uz }, b: { x: center.x + ux, z: center.z + uz },
       radius: 1.22, minY: y - 1.22, maxY: y + 1.22,
     };
@@ -390,19 +449,39 @@ function bodyOf(p: ComponentPlacement, data: CircuitData): Body | null {
     const height = uf >= 100 ? 11.6 : 9;
     const length = Math.hypot(b.x - a.x, b.z - a.z) || 1;
     return {
-      kind: 'tilted-cylinder', id: p.id, a: { x: a.x, z: a.z }, b: { x: b.x, z: b.z },
+      kind: 'tilted-cylinder', id: p.id, owner: p.id, a: { x: a.x, z: a.z }, b: { x: b.x, z: b.z },
       radius, height, tilt: p.tiltRad, direction: { x: (b.x - a.x) / length, z: (b.z - a.z) / length },
       center: { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 }, minY: y, maxY: y + height * Math.cos(p.tiltRad),
     };
   }
   if (p.type === 'ceramic') {
     if (!a || !b) return null;
-    return { kind: 'disc', id: p.id, center: { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 }, radius: 2.66, minY: y - 1, maxY: y + 1 };
+    return { kind: 'disc', id: p.id, owner: p.id, center: { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 }, radius: 2.66, minY: y - 1, maxY: y + 1 };
   }
-  if (p.id === 'c_65') return { kind: 'box', id: p.id, center: { x: externalPreview.speaker.x, z: externalPreview.speaker.z }, halfX: speakerDiameter / 2, halfZ: speakerDiameter / 2, minY: 0, maxY: 16 };
-  if (p.id === 'c_70') return { kind: 'box', id: p.id, center: { x: externalPreview.battery.x, z: externalPreview.battery.z }, halfX: batterySpec.width / 2, halfZ: batterySpec.depth / 2, minY: 0, maxY: batterySpec.height };
-  if (p.id === 'c_20') return { kind: 'box', id: p.id, center: { x: -10, z: 38 + 4 }, halfX: kyPcb.width / 2, halfZ: 10, minY: BREADBOARD_SPEC.topY, maxY: BREADBOARD_SPEC.topY + kyPcb.height };
+  if (p.id === 'c_65') return { kind: 'box', id: p.id, owner: p.id, center: { x: externalPreview.speaker.x, z: externalPreview.speaker.z }, halfX: speakerDiameter / 2, halfZ: speakerDiameter / 2, minY: 0, maxY: 16 };
+  if (p.id === 'c_70') return { kind: 'box', id: p.id, owner: p.id, center: { x: externalPreview.battery.x, z: externalPreview.battery.z }, halfX: batterySpec.width / 2, halfZ: batterySpec.depth / 2, minY: 0, maxY: batterySpec.height };
   return null;
+}
+
+/** Oriented KY-038 parts derived from its direct-mount matrix in local mm. */
+export function ky038Bodies(pose: Matrix4): Body[] {
+  const e = pose.elements;
+  const [tx, ty, tz] = [e[12] ?? 0, e[13] ?? 0, e[14] ?? 0];
+  const box = (part: string, x: number, z: number, hx: number, hz: number, minY: number, maxY: number): Body => ({
+    kind: 'box', id: `c_20:${part}`, owner: 'c_20', center: { x: tx + x, z: tz + z }, halfX: hx, halfZ: hz, minY: ty + minY, maxY: ty + maxY,
+  });
+  return [
+    box('pcb', 0, -kyPcb.thickness / 2, kyPcb.width / 2, kyPcb.thickness / 2, 0, kyPcb.height),
+    box('header', 0, 1.32, 5.08, 1.26, 0.59, 3.11),
+    box('trimmer', kyPcb.trimX, kyPcb.trimDepth / 2, 2.46, kyPcb.trimDepth / 2, kyPcb.trimY - 4.97, kyPcb.trimY + 4.97),
+    box('capsule', 0, 5.05, kyPcb.micRadius, kyPcb.micRadius, 28.64, 28.64 + kyPcb.micLength),
+  ];
+}
+
+function bodiesOf(p: ComponentPlacement, data: CircuitData): Body[] {
+  if (p.id === 'c_20' && p.pose) return ky038Bodies(p.pose);
+  const body = bodyOf(p, data);
+  return body ? [body] : [];
 }
 
 function segmentPoint(body: Body, u: number): { x: number; z: number } {
@@ -488,16 +567,16 @@ export function validatePlacement(
     }
   }
 
-  const bodies = components.map((p) => bodyOf(p, data)).filter((b): b is Body => b !== null);
+  const bodies = components.flatMap((p) => bodiesOf(p, data));
   for (const body of bodies) {
-    if (body.kind !== 'box' && body.minY < BREADBOARD_SPEC.topY - 0.01) {
+    if (body.owner !== 'c_65' && body.owner !== 'c_70' && body.minY < BREADBOARD_SPEC.topY - 0.01) {
       issues.push({ severity: 'error', code: 'BODY_BELOW_BOARD', message: `${body.id} intersects board` });
     }
   }
   for (let i = 0; i < bodies.length; i++) {
     for (let j = i + 1; j < bodies.length; j++) {
       const a = bodies[i], b = bodies[j];
-      if (!a || !b) continue;
+      if (!a || !b || a.owner === b.owner) continue;
       if (a.kind === 'box' || b.kind === 'box') {
         const ox = Math.max(0, Math.min(a.center.x + (a.halfX ?? 0), b.center.x + (b.halfX ?? 0)) - Math.max(a.center.x - (a.halfX ?? 0), b.center.x - (b.halfX ?? 0)));
         const oz = Math.max(0, Math.min(a.center.z + (a.halfZ ?? 0), b.center.z + (b.halfZ ?? 0)) - Math.max(a.center.z - (a.halfZ ?? 0), b.center.z - (b.halfZ ?? 0)));
@@ -523,7 +602,7 @@ export function validatePlacement(
 
   for (const dip of bodies.filter((b) => b.kind === 'dip')) {
     for (const body of bodies) {
-      if (body.id === dip.id || body.kind === 'box') continue;
+      if (body.owner === dip.owner || body.kind === 'box') continue;
       if (body.minY > dip.maxY + BODY_MARGIN_MM || dip.minY > body.maxY + BODY_MARGIN_MM) continue;
       for (const p of samples(body)) {
         if (pointToBoxDistance(p, dip) < (body.radius ?? 0) + BODY_MARGIN_MM) {
@@ -534,10 +613,23 @@ export function validatePlacement(
     }
   }
 
-  const boardBox: Body = { kind: 'box', id: 'c_1', center: { x: 0, z: 0 }, halfX: BREADBOARD_SPEC.length / 2, halfZ: BREADBOARD_SPEC.width / 2, minY: 0, maxY: BREADBOARD_SPEC.topY };
+  const boardBox: Body = { kind: 'box', id: 'c_1', owner: 'c_1', center: { x: 0, z: 0 }, halfX: BREADBOARD_SPEC.length / 2, halfZ: BREADBOARD_SPEC.width / 2, minY: 0, maxY: BREADBOARD_SPEC.topY };
   for (const body of bodies.filter((b) => b.kind === 'box')) {
-    if (pointToBoxDistance(body.center, boardBox) === 0) {
+    if (body.minY < boardBox.maxY - 0.01 && pointToBoxDistance(body.center, boardBox) === 0) {
       issues.push({ severity: 'error', code: 'EXTERNAL_BOARD_COLLISION', message: `${body.id} overlaps breadboard` });
+    }
+  }
+
+  // Approximate check: insertion leads must not enter unrelated low bodies above the surface.
+  for (const p of components) {
+    for (const endpoint of p.endpoints) {
+      if (!endpoint.anchor) continue;
+      for (const body of bodies) {
+        if (body.owner === p.id || body.minY > BREADBOARD_SPEC.topY + 3.5 || endpoint.anchor.y > body.maxY + 0.01) continue;
+        if (pointToBoxDistance(endpoint.anchor, body) < (body.radius ?? 0)) {
+          issues.push({ severity: 'error', code: 'LEAD_BODY_INTERSECTION', message: `${p.id}.${endpoint.pinId} enters ${body.id}` });
+        }
+      }
     }
   }
 
@@ -590,6 +682,8 @@ export function electricalEquivalence(plan: PhysicalPlacementPlan, data: Circuit
     const canonical = net.pins.map((p) => `${p.compId}.${p.pinId}`).sort().join('|');
     for (const p of net.pins) original.set(`${p.compId}.${p.pinId}`, canonical);
   }
+  // 64th physical pin: the KY-038 DO header pin is present on the module but absent from the JSON.
+  original.set('c_20.do', 'c_20.do');
   const groups = new Map<string, string[]>();
   for (const key of parent.keys()) {
     if (!key.startsWith('pin:')) continue;
@@ -612,7 +706,12 @@ export function electricalEquivalence(plan: PhysicalPlacementPlan, data: Circuit
   for (const pin of physical.keys()) {
     if (!original.has(pin)) mismatches.push({ pin, expected: '', actual: physical.get(pin) ?? '' });
   }
-  return { equivalent: mismatches.length === 0, mismatches, pinCount: original.size };
+  return {
+    equivalent: mismatches.length === 0,
+    mismatches,
+    pinCount: original.size,
+    isolated: [...original.entries()].filter(([pin, group]) => group === pin).map(([pin]) => pin),
+  };
 }
 
 export function coverageSummary(plan: PhysicalPlacementPlan, data: CircuitData = circuitData) {
