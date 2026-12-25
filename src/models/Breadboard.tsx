@@ -1,6 +1,8 @@
 import { useEffect, useMemo } from 'react';
 import { boardMaterials } from '../materials/boardMaterials';
 import { buildBreadboard } from './breadboard/body';
+import { pickOnBoardComponent } from '../scene/picking';
+import { selectComponent } from '../store/ui';
 
 export function Breadboard() {
   const geometry = useMemo(() => buildBreadboard(), []);
@@ -10,7 +12,14 @@ export function Breadboard() {
   }, [geometry, materials]);
 
   return (
-    <group dispose={null}>
+    <group
+      dispose={null}
+      onClick={(e) => {
+        if (e.delta > 5) return;
+        e.stopPropagation();
+        selectComponent(pickOnBoardComponent(e.ray, e.distance) ?? 'c_1');
+      }}
+    >
       <mesh geometry={geometry.plastic} material={materials.plastic} />
       <mesh geometry={geometry.metal} material={materials.metal} />
       <mesh geometry={geometry.backing} material={materials.backing} />

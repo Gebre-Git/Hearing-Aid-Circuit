@@ -1,5 +1,6 @@
 import { useThree } from '@react-three/fiber';
 import { update, useSimulation } from '../store/simulation';
+import { selectComponent } from '../store/ui';
 import { useMemo, useEffect, useLayoutEffect } from 'react';
 import type { CanvasTexture, Matrix4 } from 'three';
 import { sensorMaterials } from '../materials/sensor';
@@ -22,6 +23,7 @@ export function Ky038({ studio, transform }: { studio: CanvasTexture; transform:
   }, [materials, powered, signal, invalidate]);
   useEffect(
     () => () => {
+      document.body.style.cursor = '';
       dispose();
       lens.dispose();
       for (const part of [...fixed, ...screw]) part.geometry.dispose();
@@ -29,16 +31,37 @@ export function Ky038({ studio, transform }: { studio: CanvasTexture; transform:
     [fixed, screw, lens, dispose],
   );
   return (
-    <group name={sensorId} matrix={transform} matrixAutoUpdate={false} dispose={null}>
+    <group
+      name={sensorId}
+      matrix={transform}
+      matrixAutoUpdate={false}
+      dispose={null}
+      onClick={(e) => {
+        if (e.delta > 5) return;
+        e.stopPropagation();
+        selectComponent(sensorId);
+      }}
+    >
       {fixed.map(({ finish, geometry }) => (
         <mesh key={finish} geometry={geometry} material={materials[finish]} />
       ))}
-      <group name="adjustment-screw" position={screwCenter} rotation-z={-0.38 + (threshold - 0.14) * 8}
-        onClick={e => {
+      <group
+        name="adjustment-screw"
+        position={screwCenter}
+        rotation-z={-0.38 + (threshold - 0.14) * 8}
+        onPointerOver={(e) => {
+          e.stopPropagation();
+          document.body.style.cursor = 'pointer';
+        }}
+        onPointerOut={() => {
+          document.body.style.cursor = '';
+        }}
+        onClick={(e) => {
           if (e.delta > 4) return;
           e.stopPropagation();
           update({ threshold: threshold >= 0.45 ? 0.04 : threshold + 0.05 });
-        }}>
+        }}
+      >
         {screw.map(({ finish, geometry }) => (
           <mesh key={finish} geometry={geometry} material={materials[finish]} />
         ))}

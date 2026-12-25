@@ -1,4 +1,5 @@
 import { useSimulation } from '../store/simulation';
+import { selectComponent } from '../store/ui';
 import { useMemo, useEffect, type ReactNode } from 'react';
 import { Matrix4, type Texture } from 'three';
 import { externalMaterials } from '../materials/external';
@@ -53,7 +54,17 @@ export function ExternalDevices({
     ));
   return (
     <>
-      <group name="c_70" matrix={batteryPose} matrixAutoUpdate={false} dispose={null}>
+      <group
+        name="c_70"
+        matrix={batteryPose}
+        matrixAutoUpdate={false}
+        dispose={null}
+        onClick={(e) => {
+          if (e.delta > 5) return;
+          e.stopPropagation();
+          selectComponent('c_70');
+        }}
+      >
         {meshes(battery)}
         <StudioShadow width={holder.width} depth={holder.depth} />
       </group>
@@ -62,6 +73,11 @@ export function ExternalDevices({
         matrix={speakerPose.clone().multiply(new Matrix4().makeScale(speakerScale(diameter), speakerScale(diameter), speakerScale(diameter)))}
         matrixAutoUpdate={false}
         dispose={null}
+        onClick={(e) => {
+          if (e.delta > 5) return;
+          e.stopPropagation();
+          selectComponent('c_65');
+        }}
       >
         {meshes(speaker)}
         <Diaphragm>

@@ -28,6 +28,9 @@ function assembly() {
   return { meshes: [...meshes, shadow.mesh], studio, textures, poses, shadowMap: shadow.map };
 }
 
+import { pickOnBoardComponent } from '../scene/picking';
+import { selectComponent } from '../store/ui';
+
 export function Electronics() {
   const { meshes, studio, textures, poses, shadowMap } = useMemo(() => assembly(), []);
   useEffect(
@@ -44,9 +47,20 @@ export function Electronics() {
     <group dispose={null}>
       <ExternalDevices studio={studio} batteryPose={poses.c_70} speakerPose={poses.c_65} />
       <Ky038 studio={studio} transform={poses.c_20} />
-      {meshes.map(({ geometry, material, key }) => (
-        <mesh key={key} geometry={geometry} material={material} />
-      ))}
+      <group
+        onClick={(e) => {
+          if (e.delta > 5) return;
+          const id = pickOnBoardComponent(e.ray, e.distance);
+          if (id) {
+            e.stopPropagation();
+            selectComponent(id);
+          }
+        }}
+      >
+        {meshes.map(({ geometry, material, key }) => (
+          <mesh key={key} geometry={geometry} material={material} />
+        ))}
+      </group>
     </group>
   );
 }
