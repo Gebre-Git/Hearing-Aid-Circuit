@@ -1,4 +1,5 @@
-import { useMemo, useEffect } from 'react';
+import { useSimulation } from '../store/simulation';
+import { useMemo, useEffect, type ReactNode } from 'react';
 import { Matrix4, type Texture } from 'three';
 import { externalMaterials } from '../materials/external';
 import { Parts } from './electronics/geometry';
@@ -17,6 +18,11 @@ function build() {
   addBattery(battery);
   addSpeaker(speaker);
   return { battery: battery.build(), speaker: speaker.build(), ...movingSurfaces() };
+}
+
+function Diaphragm({ children }: { children: ReactNode }) {
+  const displacement = useSimulation(s => s.reading.displacement);
+  return <group name="diaphragm" position-y={diaphragm.restY + displacement}>{children}</group>;
 }
 
 export function ExternalDevices({
@@ -58,10 +64,10 @@ export function ExternalDevices({
         dispose={null}
       >
         {meshes(speaker)}
-        <group name="diaphragm" position-y={diaphragm.restY}>
+        <Diaphragm>
           <mesh name="cone" geometry={cone} material={materials.paper} />
           <mesh name="dust-cap" geometry={cap} material={materials.cap} />
-        </group>
+        </Diaphragm>
         <StudioShadow width={20} depth={20} round />
       </group>
     </>
