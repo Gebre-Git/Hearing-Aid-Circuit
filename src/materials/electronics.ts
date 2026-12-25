@@ -132,9 +132,9 @@ export function finishMaterial(finish: Finish, studio: CanvasTexture, textures: 
   return new MeshStandardMaterial({
     vertexColors: true,
     metalness: metal ? 0.86 : 0,
-    envMap: metal || finish.startsWith('wrap:') ? studio : null,
+    envMap: metal || finish === 'pvc' || finish.startsWith('wrap:') ? studio : null,
     envMapIntensity: metal ? 0.84 : 0.52,
-    roughness: metal
+    roughness: finish === 'pvc' ? 0.43 : metal
       ? 0.24
       : finish.startsWith('wrap:')
         ? 0.24

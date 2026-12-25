@@ -15,7 +15,7 @@ import {
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 export type Finish =
-  'metal' | 'epoxy' | 'enamel' | 'rubber' | `ink:${string}` | `wrap:${string}` | 'shadow';
+  'pvc' | 'metal' | 'epoxy' | 'enamel' | 'rubber' | `ink:${string}` | `wrap:${string}` | 'shadow';
 
 /** Static assembly: collapse transformed parts by finish, retaining per-vertex pigments. */
 export class Parts<F extends string = Finish> {
