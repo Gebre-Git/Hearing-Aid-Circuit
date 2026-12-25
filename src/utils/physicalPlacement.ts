@@ -30,6 +30,8 @@ export interface PhysicalEndpoint {
   originalHole?: BreadboardHoleId | undefined;
   selectedHole?: BreadboardHoleId | undefined;
   anchor: { x: number; y: number; z: number } | null;
+  /** Elevated, non-socket lead termination (c_54.neg splice for Stage 5 extension). */
+  spliceAnchor?: { x: number; y: number; z: number } | undefined;
   connection: ConnectionMode;
   wireIds: string[];
 }
@@ -337,6 +339,14 @@ export function buildPhysicalPlacement(data: CircuitData = circuitData): Physica
     const info = ELEVATION[component.id] ?? { elevation: component.type === 'resistor' ? 2.4 : 3, tilt: 0, orientation: component.rotation ?? 0 };
     const mountedPins = new Map((component.mounted ?? []).map((m) => [m.pinId, m.holeId]));
     const keys = new Set<string>([...mountedPins.keys(), ...[...pinWires.keys()].filter((k) => k.startsWith(`${component.id}:`)).map((k) => k.slice(component.id.length + 1))]);
+    const c54Splice = component.id === 'c_54'
+      ? (() => {
+        const h = pinWires.get('c_54:pos')?.[0]?.hole;
+        if (!h) throw new Error('Missing c_54.pos selected hole');
+        const p = insertionPosition(h);
+        return { x: p.x - 2.45 * 0.85 * 2, y: p.y + 1.3, z: p.z };
+      })()
+      : undefined;
     const endpoints: PhysicalEndpoint[] = component.id === 'c_20' ? kyEndpoints : [];
     for (const pinId of component.id === 'c_20' ? [] : [...keys].sort()) {
       const originalMount = mountedPins.get(pinId);
@@ -361,11 +371,13 @@ export function buildPhysicalPlacement(data: CircuitData = circuitData): Physica
           connection = 'direct';
         }
       }
+      const spliceAnchor = component.id === 'c_54' && pinId === 'neg' ? c54Splice : undefined;
       endpoints.push({
         pinId,
         originalHole,
         selectedHole,
         anchor: selectedHole ? insertionPosition(selectedHole) : null,
+        ...(spliceAnchor ? { spliceAnchor } : {}),
         connection,
         wireIds: wires.map((w) => w.wireId),
       });

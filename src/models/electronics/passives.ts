@@ -61,22 +61,26 @@ export function addResistor(parts: Parts, { p1, p2, ohms, elevation }: Axial) {
   }
 }
 
-function radialLeads(parts: Parts, spec: Radial, pose: Matrix4, spacing: number, entry: number) {
+function radialLeads(parts: Parts, spec: Radial, pose: Matrix4, spacing: number, entry: number, negBottomY?: number) {
   for (const side of [-1, 1]) {
     const p = side === 1 ? spec.neg : spec.pos;
     const end = new Vector3((side * spacing) / 2, entry, 0).applyMatrix4(pose);
     const mid = p.clone().lerp(end, 0.55);
     mid.z += spec.bend ?? 0;
-    lead(parts, [p.clone().setY(p.y - 1.7), p.clone().setY(p.y + 0.7), mid, end], 0.2);
+    const elevated = side === 1 && negBottomY !== undefined;
+    const points = elevated
+      ? [p.clone().setY(negBottomY), mid, end]
+      : [p.clone().setY(p.y - 1.7), p.clone().setY(p.y + 0.7), mid, end];
+    lead(parts, points, 0.2);
   }
 }
 
-export function addElectrolytic(parts: Parts, spec: Radial & { uf: number }) {
-  const { pos, neg, elevation, tilt, uf } = spec;
+export function addElectrolytic(parts: Parts, spec: Radial & { uf: number; negBottomY?: number }) {
+  const { pos, neg, elevation, tilt, uf, negBottomY } = spec;
   const pose = frame(pos, neg, elevation, tilt);
   const [r, h] = uf >= 100 ? ([3.15, 11.6] as const) : ([2.45, 9] as const);
   const black = '#161821';
-  radialLeads(parts, spec, pose, r * 0.85, 0.25);
+  radialLeads(parts, spec, pose, r * 0.85, 0.25, negBottomY);
   parts.add(
     turned([
       [0, 0],

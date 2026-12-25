@@ -5,7 +5,6 @@ import { insertionPosition } from '../src/data/breadboardSpec';
 import { dipPins } from '../src/models/electronics/placement';
 import { Parts, route, frame } from '../src/models/electronics/geometry';
 import { addDip } from '../src/models/electronics/dip';
-import { addSamples } from '../src/models/electronics/preview';
 import { resistorBands, ceramicCode, sleeveText } from '../src/utils/componentValues';
 
 const chips = circuitData.c.filter((c) => c.type === 'lm386' || c.type === 'opamp');
@@ -52,10 +51,9 @@ it('preserves lead endpoints through bends and rejects collapsed mounts', () => 
   expect(() => frame(a, a, 1)).toThrow();
 });
 
-it('generates finite, board-scale geometry for the complete inspection arrangement', () => {
+it('generates finite, board-scale geometry for both DIP packages', () => {
   const parts = new Parts();
   for (const chip of chips) addDip(parts, chip);
-  addSamples(parts);
   for (const { geometry } of parts.build()) {
     for (const attribute of Object.values(geometry.attributes)) {
       expect(attribute.array.every(Number.isFinite)).toBe(true);

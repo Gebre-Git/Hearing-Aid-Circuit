@@ -1,10 +1,13 @@
 import { useMemo, useEffect } from 'react';
-import type { Texture } from 'three';
+import { Matrix4, type Texture } from 'three';
 import { externalMaterials } from '../materials/external';
 import { Parts } from './electronics/geometry';
 import { addBattery } from './external/battery';
 import { addSpeaker, movingSurfaces } from './external/speaker';
 import { holder, preview, diaphragm, speakerDiameter, speakerScale } from './external/spec';
+
+const defaultBattery = new Matrix4().makeTranslation(preview.battery.x, preview.battery.y, preview.battery.z);
+const defaultSpeaker = new Matrix4().makeTranslation(preview.speaker.x, preview.speaker.y, preview.speaker.z);
 import type { Finish } from './external/parts';
 import { StudioShadow } from '../scene/StudioShadow';
 
@@ -19,9 +22,13 @@ function build() {
 export function ExternalDevices({
   studio,
   diameter = speakerDiameter,
+  batteryPose = defaultBattery,
+  speakerPose = defaultSpeaker,
 }: {
   studio: Texture;
   diameter?: number;
+  batteryPose?: Matrix4;
+  speakerPose?: Matrix4;
 }) {
   const { battery, speaker, cone, cap } = useMemo(() => build(), []);
   const { materials, dispose } = useMemo(() => externalMaterials(studio), [studio]);
@@ -40,11 +47,16 @@ export function ExternalDevices({
     ));
   return (
     <>
-      <group name="c_70" position={preview.battery} dispose={null}>
+      <group name="c_70" matrix={batteryPose} matrixAutoUpdate={false} dispose={null}>
         {meshes(battery)}
         <StudioShadow width={holder.width} depth={holder.depth} />
       </group>
-      <group name="c_65" position={preview.speaker} scale={speakerScale(diameter)} dispose={null}>
+      <group
+        name="c_65"
+        matrix={speakerPose.clone().multiply(new Matrix4().makeScale(speakerScale(diameter), speakerScale(diameter), speakerScale(diameter)))}
+        matrixAutoUpdate={false}
+        dispose={null}
+      >
         {meshes(speaker)}
         <group name="diaphragm" position-y={diaphragm.restY}>
           <mesh name="cone" geometry={cone} material={materials.paper} />
