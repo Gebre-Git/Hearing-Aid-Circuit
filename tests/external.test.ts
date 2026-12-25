@@ -143,3 +143,32 @@ it('terminates both braided conductors on the actual cone surface', () => {
   expect(posEnd.z).toBeGreaterThan(0);
   expect(negEnd.z).toBeLessThan(0);
 });
+
+it('keeps both braid attachments beneath the paper face at rest', () => {
+  const parts = new Parts<Finish>();
+  addSpeaker(parts);
+  const meshes = parts.build();
+  const positions = meshes.find(m => m.finish === 'steel')?.geometry.getAttribute('position');
+  if (!positions) throw new Error('Missing braid metal');
+  for (const end of braidEndpoints()) {
+    let highest = -Infinity;
+    for (let i = 0; i < positions.count; i++) {
+      const p = new Vector3().fromBufferAttribute(positions, i);
+      if (p.distanceTo(end) > 1) continue;
+      highest = Math.max(highest, p.y - coneSurfaceY(Math.hypot(p.x, p.z)));
+    }
+    expect(highest).toBeLessThan(0);
+    expect(highest).toBeGreaterThan(-0.2);
+  }
+  for (const { geometry } of meshes) geometry.dispose();
+});
+
+it('contains the insulated series returns within the tray up to the exit fittings', () => {
+  for (const path of Object.values(seriesRouting())) {
+    for (const p of path.slice(0, -1)) {
+      expect(Math.abs(p.x) + 0.55).toBeLessThan(holder.width / 2);
+      expect(Math.abs(p.z) + 0.55).toBeLessThan(holder.depth / 2);
+      expect(p.y).toBeGreaterThan(0.55);
+    }
+  }
+});

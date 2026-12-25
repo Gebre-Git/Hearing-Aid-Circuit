@@ -105,3 +105,39 @@ Pre-existing electrical design issues remain documented, not repaired: those fiv
 - `c_27` trough-crossing jumpers require insulated crossing geometry in Stage 5.
 - Long direct leads (`c_13` 28.20 mm, `c_49` 33.04 mm) are within the 45 mm feasibility threshold but should be formed with realistic bends in Stage 5.
 - The 0.34 mm vertical clearance between `c_49` and the `c_3` DIP lid, and 0.54 mm horizontal clearance between `c_60` and `c_63`, are tight; final wire/lead tubes may need local route refinement.
+
+## Stage 5 — rendered wiring
+
+The placement tables above describe the Stage 4A plan. Stage 5 reuses the assembly's plan and poses.
+The 19 insulated routes comprise the ten board jumpers listed above, two KY-038 jumpers,
+four external cables, two mounted extensions and one splice extension. The 23 direct leads,
+internal AO strip and existing elevated metal lead are excluded. Each merged finish retains
+face ranges with the original conductor, source IDs and resolved physical terminals.
+
+- The only additional socket choices are D4 for the E4 positive strip of `c_27` (`w_81` to F5)
+  and D5 for its E5 negative strip (`w_82` to F4). The capacitor stays in E4/E5. The violet
+  run rises to Y = 13.8 mm over the green run at Y = 11.35 mm in the trough.
+- `w_56` leaves the existing elevated `c_54.neg` anchor inside a 2.2 mm heat-shrink sleeve
+  and steps above `w_47` before entering G11. `w_46` starts at F15. The long orange jumper
+  passes above the return lead of `c_49` on the bias side.
+- I6 → tn_4 and I7 → tp_3 thread between header tails beneath the PCB. H5/G5 and
+  isolated H8 retain their original roles. No extra wires go to AO or DO.
+- Holder outputs enter tp_1 (+) and tn_1 (−). Internal returns follow the molded base and
+  walls. Speaker pads feed C13 (+, same strip as E13) and tn_19 (−). The braid attachments
+  sit beneath the paper face at rest. Both device pairs use red for positive and black for negative.
+
+The prototype guides the low straight runs and rounded corners. Wire colors, bends, slack,
+0.90–1.02 mm jumper jackets, 1.38 mm cable jackets, 0.44 mm cores, 3.2 mm insertions,
+solder and sleeve dimensions are visual estimates. Colors do not assign nets. The bp rail
+retains its bias function. No component moved.
+
+### Verification limits
+
+Vitest checks finite segment distances between swept paths and triangle clearances against
+the assembled passive, DIP, sensor and external device meshes. The test uses the same
+polyline rings as the renderer, a 0.06 mm margin and local contact allowances at the two
+types of device terminal and the splice. The board check uses a solid top envelope for
+jackets and checks centered vertical core depth and unique sockets separately. Socket spring
+deformation, solder fillet shape, wire self-contact, moving diaphragm travel and real assembly
+tolerances are outside this static check. Cable sag is art-directed. Board shadows are baked
+soft footprints. The mesh acceleration library is used only in tests.
