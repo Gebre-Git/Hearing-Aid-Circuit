@@ -24,6 +24,7 @@ export interface Axial {
   p1: Vector3;
   p2: Vector3;
   ohms: number;
+  p1Bends?: Vector3[];
   elevation: number;
 }
 export interface Radial {

@@ -16,7 +16,7 @@ const pigment = {
   white: '#f6f4ea',
 };
 
-export function addResistor(parts: Parts, { p1, p2, ohms, elevation }: Axial) {
+export function addResistor(parts: Parts, { p1, p2, ohms, elevation, p1Bends }: Axial) {
   const length = p1.distanceTo(p2);
   if (length < 7.6 || elevation < 1.4) throw new RangeError('Insufficient resistor clearance');
   const pose = frame(p1, p2, elevation);
@@ -57,7 +57,8 @@ export function addResistor(parts: Parts, { p1, p2, ohms, elevation }: Axial) {
   });
   for (const side of [-1, 1]) {
     const point = (x: number, y: number) => new Vector3(side * x, y, 0).applyMatrix4(pose);
-    lead(parts, [point(3, 0), point(length / 2, 0), point(length / 2, -elevation - 1.7)]);
+    const bends = side === -1 && p1Bends ? p1Bends : [point(length / 2, 0)];
+    lead(parts, [point(3, 0), ...bends, point(length / 2, -elevation - 1.7)]);
   }
 }
 

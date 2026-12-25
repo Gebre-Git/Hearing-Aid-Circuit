@@ -129,7 +129,8 @@ export const LEAD_SUBSTITUTIONS: readonly LeadSubstitution[] = [
 
 const ELEVATION: Record<string, { elevation: number; tilt: number; orientation: number }> = {
   c_18: { elevation: 5.2, tilt: 0, orientation: 90 },
-  c_49: { elevation: 5.4, tilt: 0, orientation: 180 },
+  c_30: { elevation: 3.45, tilt: 0, orientation: 180 },
+  c_49: { elevation: 6.25, tilt: 0, orientation: 180 },
   c_63: { elevation: 3, tilt: 0.13, orientation: 0 },
   c_64: { elevation: 5.2, tilt: -0.13, orientation: 0 },
   c_45: { elevation: 5.4, tilt: 0.08, orientation: 0 },
@@ -147,8 +148,8 @@ const JUSTIFICATION: Record<string, string> = {
   c_2: 'Fixed DIP-8 at mounted holes F9-F12/E12-E9; notch toward column 1.',
   c_3: 'Fixed dual op-amp DIP-8 at mounted holes F25-F28/E28-E25; notch toward column 1.',
   c_18: 'Original H3/bp_2 at 5.2 mm elevation to clear c_13 and c_28 bodies.',
-  c_30: 'G26 kept, p2 moved to J25 on the same strip for >=7.6 mm resistor span.',
-  c_49: 'B26 kept, p2 moved to bp_25 and elevated 5.4 mm to clear c_39 and the op-amp DIP.',
+  c_30: 'G26 kept, p2 moved to J25 on the same strip for >=7.6 mm resistor span; elevated 3.45 mm to clear c_33 bare leads.',
+  c_49: 'B26 lead formed under c_48 and around c_54. Axis 6.25 mm above the board to clear c_30, p2 at bp_25.',
   c_54: 'Pos lead at D26; neg lead elevated and spliced to insulated extension w_56 to G11.',
   c_63: 'Original A12/A13 with outward tilt +0.13 rad.',
   c_64: 'D12/E13 equivalent holes with elevation 5.2 mm and outward tilt -0.13 rad to clear c_63 and LM386.',

@@ -58,7 +58,20 @@ export function buildCircuitParts(
       shadow(parts, center, 16, 12);
     } else if (component.type === 'resistor') {
       const p1 = anchorFor('p1'), p2 = anchorFor('p2');
-      addResistor(parts, { p1, p2, ohms: component.props.resistance, elevation: placement.elevationMm });
+      const elevation = placement.elevationMm;
+      // The B26 leg passes under c_48 before rising beside c_54 and returning to the body axis.
+      const y = p1.y + elevation;
+      const elbowX = p1.x + 2.98;
+      addResistor(parts, {
+        p1, p2, ohms: component.props.resistance, elevation,
+        ...(component.id === 'c_49' ? { p1Bends: [
+          new Vector3(26.2, y, -0.4),
+          new Vector3(elbowX, y, -3),
+          new Vector3(elbowX, y, p1.z),
+          new Vector3(elbowX, p1.y + 0.58, p1.z),
+          p1.clone().setY(p1.y + 0.58),
+        ] } : {}),
+      });
       shadow(parts, midpoint(p1, p2), 12, 5);
     } else if (component.type === 'capacitor') {
       const pos = anchorFor('pos'), neg = anchorFor('neg');

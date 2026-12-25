@@ -80,7 +80,8 @@ export function route(points: Vector3[], radius = 0.85) {
 }
 
 export function lead(parts: Parts, points: Vector3[], radius = 0.225) {
-  parts.add(new TubeGeometry(route(points), 32, radius, 12, false), 'metal');
+  const segments = points.length > 4 ? 12 * points.length : 32;
+  parts.add(new TubeGeometry(route(points), segments, radius, 12, false), 'metal');
 }
 
 export function shadow(parts: Parts, p: Vector3, width: number, depth: number) {

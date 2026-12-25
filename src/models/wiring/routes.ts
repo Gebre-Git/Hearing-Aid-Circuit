@@ -40,7 +40,13 @@ function layout(id: string, a: Vector3, b: Vector3) {
       return jumper(
         '#268051',
         10.99,
-        [point(-22.86, 10.99, 10), point(-22.86, 10.99, -10), point(-27.94, 10.99, -10)],
+        [
+          point(-22.86, 10.99, 10),
+          point(-22.86, 10.72, 7),
+          point(-22.86, 10.72, 2),
+          point(-22.86, 10.99, -10),
+          point(-27.94, 10.99, -10),
+        ],
         1.1,
         0.46,
       );
@@ -48,8 +54,8 @@ function layout(id: string, a: Vector3, b: Vector3) {
     case 'j_w_29':
       return jumper(
         '#d57a21',
-        16.4,
-        [point(-27.65, 16.4, 8.6), point(-28, 16.4, 18.8), point(29.21, 16.4, 18.8)],
+        16.8,
+        [point(-27.65, 16.8, 8.6), point(-28, 16.8, 18.8), point(29.21, 16.8, 18.8)],
         1.3,
       );
     case 'j_w_46':
