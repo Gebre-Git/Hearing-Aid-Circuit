@@ -164,12 +164,15 @@ function terminals(parts: Batch) {
     parts.add(block(5.4, 0.44, 2.7, 0.16).translate(-16.1, 8.45, z), 'steel', '#d5d3c7');
     parts.add(new CylinderGeometry(0.87, 0.87, 1.96, 24).translate(-14.42, 7.88, z), 'steel');
     parts.add(block(3.25, 0.33, 1.68).translate(-13.1, 7.03, z), 'frame', '#bdb6aa');
-    parts.add(block(1.1, 0.18, 1.1, 0.06).translate(end.x, end.y + 0.06, end.z), 'steel', '#d79a58');
+    parts.add(block(0.96, 0.22, 0.82, 0.08)
+      .rotateZ(Math.atan(5.3 / 8.8))
+      .rotateY(Math.atan2(-end.z, end.x))
+      .translate(end.x, end.y - 0.14, end.z), 'steel', '#d79a58');
     const braid = route([
       new Vector3(-14.42, 8.72, z),
       new Vector3(-13.25, 10.4, z),
       new Vector3(-10.4, 9.6, z),
-      end,
+      end.clone().setY(end.y - 0.19),
     ]);
     for (const phase of [0, Math.PI]) {
       const strand = Array.from({ length: 91 }, (_, i) => {

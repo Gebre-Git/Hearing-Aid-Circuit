@@ -46,34 +46,24 @@ export function seriesContacts() {
 
 /**
  * Concealed insulated paths from the free series contacts to the fixed
- * external output anchors, routed outside the enclosure walls clear of cells.
+ * external output anchors, embedded in the molded base and end walls, clear of cells.
  */
 export function seriesRouting(transform = new Matrix4()) {
   const { neg: freeNeg, pos: freePos } = seriesContacts();
   const anchor = batteryAnchors();
   const plateX = -holder.wallX + 0.15;
-  const outerX = holder.wallX + 2.2;
-  const outerZ = holder.depth / 2 + 1.1;
-  const apply = (points: Vector3[]) => points.map((p) => p.clone().applyMatrix4(transform));
+  const wall = holder.width / 2 - 0.75;
+  const path = (z: number, output: Vector3) => [
+    new Vector3(plateX, 9.5, z),
+    new Vector3(-wall, 9.5, z),
+    new Vector3(-wall, 0.88, z),
+    new Vector3(wall, 0.88, output.z),
+    new Vector3(wall, output.y, output.z),
+    output,
+  ].map((p) => p.applyMatrix4(transform));
   return {
-    neg: apply([
-      new Vector3(plateX, 9.5, freeNeg.point.z),
-      new Vector3(-outerX, 9.5, freeNeg.point.z),
-      new Vector3(-outerX, 2.6, freeNeg.point.z),
-      new Vector3(-outerX, 2.6, -outerZ),
-      new Vector3(outerX, 2.6, -outerZ),
-      new Vector3(outerX, anchor.neg.y, anchor.neg.z),
-      anchor.neg.clone(),
-    ]),
-    pos: apply([
-      new Vector3(plateX, 9.5, freePos.point.z),
-      new Vector3(-outerX, 9.5, freePos.point.z),
-      new Vector3(-outerX, 4.2, freePos.point.z),
-      new Vector3(-outerX, 4.2, outerZ),
-      new Vector3(outerX, 4.2, outerZ),
-      new Vector3(outerX, anchor.pos.y, anchor.pos.z),
-      anchor.pos.clone(),
-    ]),
+    neg: path(freeNeg.point.z, anchor.neg),
+    pos: path(freePos.point.z, anchor.pos),
   } as const;
 }
 export function speakerAnchors(transform = new Matrix4(), diameter = speakerDiameter) {
