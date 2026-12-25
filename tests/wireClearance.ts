@@ -14,6 +14,25 @@ import { screwCenter } from '../src/models/ky038/transducers';
 import { ledY } from '../src/models/ky038/smd';
 import { indicators } from '../src/models/ky038/spec';
 
+export function deviceMeshes(
+  poses: AssemblyResult['poses'],
+  add: (name: string, geometry: BufferGeometry, pose: Matrix4) => void,
+) {
+  const sensor = sensorGeometry();
+  for (const { geometry, finish } of sensor.fixed) add('KY ' + finish, geometry, poses.c_20);
+  for (const { geometry } of sensor.screw)
+    add('KY screw', geometry.rotateZ(-0.38).translate(...screwCenter.toArray()), poses.c_20);
+  for (const { x } of indicators) add('KY lens', sensor.lens.clone().translate(x, ledY, 0.82), poses.c_20);
+  const battery = new Parts<Finish>(),
+    speaker = new Parts<Finish>();
+  addBattery(battery);
+  addSpeaker(speaker);
+  for (const { geometry, finish } of battery.build()) add('battery ' + finish, geometry, poses.c_70);
+  for (const { geometry, finish } of speaker.build()) add('speaker ' + finish, geometry, poses.c_65);
+  for (const geometry of Object.values(movingSurfaces()))
+    add('cone', geometry.translate(0, diaphragm.restY, 0), poses.c_65);
+}
+
 const margin = 0.06;
 function sweep(w: Wire) {
   const segments: { line: Line3; radius: number; core: boolean }[] = [];
@@ -47,19 +66,7 @@ export function clearance(assembly: AssemblyResult, wires: Wire[]) {
   }
   const { poses, parts } = assembly;
   for (const { geometry, finish } of parts.build()) if (finish !== 'shadow') add(finish, geometry);
-  const sensor = sensorGeometry();
-  for (const { geometry, finish } of sensor.fixed) add('KY ' + finish, geometry, poses.c_20);
-  for (const { geometry } of sensor.screw)
-    add('KY screw', geometry.rotateZ(-0.38).translate(...screwCenter.toArray()), poses.c_20);
-  for (const { x } of indicators) add('KY lens', sensor.lens.clone().translate(x, ledY, 0.82), poses.c_20);
-  const battery = new Parts<Finish>(),
-    speaker = new Parts<Finish>();
-  addBattery(battery);
-  addSpeaker(speaker);
-  for (const { geometry, finish } of battery.build()) add('battery ' + finish, geometry, poses.c_70);
-  for (const { geometry, finish } of speaker.build()) add('speaker ' + finish, geometry, poses.c_65);
-  for (const geometry of Object.values(movingSurfaces()))
-    add('cone', geometry.translate(0, diaphragm.restY, 0), poses.c_65);
+  deviceMeshes(poses, add);
   const ray = new Ray(),
     near = new Vector3(),
     other = new Vector3();

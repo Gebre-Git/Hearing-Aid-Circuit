@@ -141,3 +141,34 @@ jackets and checks centered vertical core depth and unique sockets separately. S
 deformation, solder fillet shape, wire self-contact, moving diaphragm travel and real assembly
 tolerances are outside this static check. Cable sag is art-directed. Board shadows are baked
 soft footprints. The mesh acceleration library is used only in tests.
+
+## Stage 5.2 — final clearances
+
+These measured elevations and gaps supersede the Stage 4A estimates above. All sockets, pin
+assignments, the KY-038 mount and the elevated splice retain their Stage 5 positions.
+
+| Pair | At 95f3351 | Revised minimum gap (mm) |
+|---|---|---:|
+| c_49 lead / c_54 can | Intersecting | 2.387 |
+| c_49 lead / c_48 body | Intersecting | 0.518 |
+| c_33 lead / c_30 body | Intersecting | 0.316 |
+| j_w_25 / KY-038 | 0.457 mm clear | 0.512 |
+
+The B26 lead of c_49 turns 0.58 mm above the board, runs 2.98 mm toward +X under
+c_48, rises clear of its body, then returns around the outside of c_54. Its other end
+still uses bp_25. The c_30 axis rises from 2.4 to 3.45 mm above the board and c_49
+from 5.4 to 6.25 mm, leaving 0.362 mm between their bodies. The orange j_w_29 run
+rises from Y = 16.4 to 16.8 mm to clear the higher lead. The green j_w_25 drops from
+Y = 10.99 to 10.72 mm between Z = 7 and 2 mm, maintaining 0.76 mm below its jacket
+over this span. The closest feature shifts from the PCB edge to a header pin.
+
+The test-only mesh audit measures triangle distances across distinct components and wires,
+including bare leads. It removes degenerate lathe faces. At zero distance (1e-6 mm tolerance),
+a transverse intersection segment indicates penetration. A tangent or coplanar touch is
+reported separately. Both fail verification. Surface tests do not prove containment for
+fully nested solids or check attachments within one component. The existing swept-wire
+checks still cover the full routes with localized joint allowances.
+
+Five other positive clearances below 0.2 mm are warnings, unchanged from Stage 5.
+They are c_2/c_20 (0.106 mm), c_20/c_w_81 (0.118 mm), c_33/c_36 (0.119 mm),
+c_60/j_w_59 (0.141 mm) and c_60/c_63 (0.178 mm).

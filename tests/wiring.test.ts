@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { Vector3 } from 'three';
+import { BufferGeometry, Vector3 } from 'three';
 import { circuitData } from '../src/data/circuitData';
 import { buildCircuitParts } from '../src/models/assembly';
 import { anchor } from '../src/models/electronics/placement';
@@ -9,6 +9,7 @@ import { wireMeshes } from '../src/models/wiring/geometry';
 import { electricalEquivalence } from '../src/utils/physicalPlacement';
 import { physicalSocketId, terminalStripId } from '../src/utils/socketOccupancy';
 import { clearance } from './wireClearance';
+import { componentClearance, surface, separation } from './meshClearance';
 
 const assembly = buildCircuitParts();
 const { plan, poses } = assembly;
@@ -150,6 +151,45 @@ it('has finite centerlines, positive spans, feasible bends and traceable merged 
 
 it('clears other wires, mounted meshes, board and floor', () => {
   expect(clearance(assembly, wires)).toEqual({});
+});
+
+it('checks the four target gaps and warns on other close component or conductor pairs', () => {
+  const report = componentClearance(assembly, wires);
+  for (const [pair, entry] of Object.entries(report)) {
+    if (entry.severity === 'near') console.warn(pair, entry.gap.toFixed(3), 'mm clearance');
+    expect(['near', 'clear'], pair).toContain(entry.severity);
+  }
+  for (const pair of ['c_30 c_33', 'c_48 c_49', 'c_49 c_54', 'c_20 j_w_25']) {
+    expect(report[pair]?.gap, pair).toBeGreaterThanOrEqual(0.2);
+  }
+});
+
+it('detects the original c_33 lead penetrating the lowered c_30 body', () => {
+  const lowered = {
+    ...plan,
+    components: plan.components.map((p) => (p.id === 'c_30' ? { ...p, elevationMm: 2.4 } : p)),
+  };
+  const report = componentClearance(buildCircuitParts(lowered, circuitData), []);
+  expect(report['c_30 c_33']?.severity).toBe('intersection');
+});
+
+it('distinguishes a transverse cut, edge contact and a small positive gap', () => {
+  const horizontal = surface(
+    new BufferGeometry().setFromPoints([new Vector3(-2, 0, -2), new Vector3(2, 0, -2), new Vector3(0, 0, 2)]),
+  );
+  function vertical(y: number) {
+    return surface(
+      new BufferGeometry().setFromPoints([
+        new Vector3(-0.5, y, 0),
+        new Vector3(0.5, y, 0),
+        new Vector3(0, 1, 0),
+      ]),
+    );
+  }
+  expect(separation(horizontal, vertical(-1))?.severity).toBe('intersection');
+  expect(separation(horizontal, vertical(0))?.severity).toBe('contact');
+  expect(separation(horizontal, vertical(0.005))?.severity).toBe('near');
+  expect(separation(horizontal, vertical(0.005))?.gap).toBeCloseTo(0.005, 6);
 });
 
 it('detects a crossing between long spans even when their endpoints are clear', () => {
