@@ -258,3 +258,83 @@ so the wrapper and alternating polarity follow the supplied description.
 The anchor helpers accept rigid local-to-world transforms. Supply the
 speaker diameter separately to scale its anchors once. The inspection
 poses and terminal positions have no effect on the circuit netlist.
+
+## Stage 6 — audio demonstration
+
+### What the original circuit establishes
+
+The signal path exists even though several terminals float. The four isolated JSON pins
+are c_16.pos, c_18.p1, c_2.g1 and c_2.byp. The direct-mounted KY-038 adds an isolated DO
+at H8. No jumper or component is added to complete these branches. c_16 cannot stabilize
+the divider and c_18 supplies no DC return. An unused bypass pin and an open gain pin
+can be legitimate on an LM386. The unusual connection is c_60 from pin 8 to supply.
+There is no confirmed gain-setting capacitor between pins 1 and 8. The polarity concerns
+in §7 remain unresolved. The two 100 µF output capacitors act in parallel.
+
+The following small-signal analysis uses the pin groups in §5. Frequencies assume ideal
+sources and negligible op-amp input current.
+
+1. The 10 kΩ divider c_9/c_13 gives an unloaded bias of 3 V at nominal 6 V, with
+   5 kΩ Thevenin resistance. The bp rail is this reference. KY-038 AO (N10) passes
+   through c_27 into N11. c_28 supplies a bias return. The input high-pass corner is
+   1/(2π × 100 kΩ × 10 µF) = 0.159 Hz.
+2. N17 feeds N18 through c_30. c_33 and c_36 form a series path to ground.
+   The non-inverting response is 1 + 47 sτ/(1 + sτ), τ = 10 ms, rising from unity
+   at DC to 48 V/V (33.6 dB) with a pole at 15.9 Hz.
+3. c_39 and c_41 are in series through N16. Their equivalent C feeds N15,
+   with R = c_43 to bias, S = c_44 to N8 and D = c_45 to ground.
+   Including loading between sections, H(s) = sRC / [1 + s(RC + (R+S)D) + s²RCSD].
+   c_48 alone returns out2 to n2, so half 2 is a unity follower. c_49 loads its
+   output against bias. Neither resistor establishes a second voltage gain.
+4. N6 drives the grounded-reference LM386 input through c_54. Output N3 feeds
+   c_65 through c_63 || c_64 (200 µF). The return is N13.
+
+### Functional approximation and unknowns
+
+The model in `src/simulation/circuit.ts` reads the known R and C values from the typed
+source. All of the following are demo assumptions. None establishes a hardware rating.
+
+- Nominal 6 V, stiff AC bias, ideal buffer and unlimited op-amp bandwidth. Output loading
+  through c_49, bias modulation, offsets, contact resistance, battery sag, capacitor ESR,
+  noise and stability are omitted. The exact dual op-amp and LM386 variant remain unknown.
+- c_41 is unknown. A **100 nF scenario** gives interstage poles near 30.8 and 376 Hz.
+  c_60 remains unknown and its effect is omitted. Use the nominal LM386 gain of 20 V/V
+  and typical 50 kΩ input resistance from the [TI datasheet](https://www.ti.com/lit/ds/symlink/lm386.pdf).
+  The c_54 corner is then 0.318 Hz. An assumed resistive 8 Ω load gives a 99.5 Hz output
+  corner. A different c_41, gain network or speaker changes these results.
+- Multiplying stage gains gives a 960 V/V ceiling before filtering. The analog model
+  at zero trim predicts roughly 673 V/V at 200 Hz, 303 at 1 kHz and 107 at 3 kHz.
+  This bass-heavy response may attenuate speech detail. These are calculated small-signal
+  voltage ratios. No acoustic calibration, intelligibility or clinical benefit is claimed.
+- The AudioWorklet uses trapezoidal RC sections at the browser sample rate. Samples
+  represent AC volts around each local bias. Symmetric tanh saturation uses 80% of the
+  smaller preamp bias-to-rail distance and 35% of supply for the LM386 peak swing.
+  The output high-pass precedes a final clamp at ±1 relative to that swing.
+- The mono browser input uses a nominal 8 mV peak per unit digital amplitude, with
+  echo cancellation and noise suppression requested. Microphone sensitivity and browser
+  processing are device dependent. Demo generates repeatable swept harmonic bursts and
+  seeded noise with pauses. The −18 to +12 dB input trim is a simulation control.
+- RMS bars and peak ticks use approximately 33 ms windows. Input is relative to digital
+  full scale before trim. Output is relative to the modeled speaker voltage limit before
+  listening volume. The limiting indicator activates at 95% of that limit. Neither meter
+  measures room SPL. A 260 Hz low-pass of signed output drives the local +Y cone and cap
+  with up to 0.32 mm travel. This display-rate proxy cannot reproduce audio-rate motion.
+- LED1 denotes power and LED2 indicates an input peak over a user threshold, held for
+  four windows. Color, mapping, screw travel and the initial 14% threshold are illustrative.
+  JSON lvl/th have no calibrated units. The screw changes only the comparator display.
+  DO stays isolated. The original lens materials are dark at rest.
+- Gain and volume have 35 ms smoothing. Playback peaks are bounded to 0.16 digital
+  full scale for Demo and 0.045 for Mic, before scaling by Volume. Mic starts muted.
+  Six consecutive hot windows (input RMS > 0.30 or output RMS > 0.65) during monitoring
+  latch mute and stop the session. Shutdown fades the master and closes the context.
+  This guard cannot identify every feedback tone or control downstream hardware levels.
+  Use headphones at low system volume. The demo is not a fitted hearing aid.
+
+### Running the demonstration
+
+Run `npm run dev` and open the localhost URL in a browser with AudioWorklet support.
+Select Demo and Power on. Compare the meters at different gains and change Volume
+independently. Zoom to the KY-038 and click its screw or use LED threshold. Select Mic
+to stop Demo, then Power on to request a device. Monitoring requires a separate click.
+Switching source or powering off stops tracks and resets indicators. Remote deployment
+requires HTTPS. Audio stays in the browser.
