@@ -1,0 +1,97 @@
+# Deterministic Physical Placement Plan (Stage 4A)
+
+Generated from the immutable `src/data/circuitsnerd.json` by `src/utils/physicalPlacement.ts` (`buildPhysicalPlacement`). Calculations only — the rendered scene is unchanged. All coordinates and spans are millimeters (mm); Y = 0 is the backing underside, insertion plane Y = 9.5 mm.
+
+## Coverage
+
+26 objects resolved exactly once: 1 breadboard, 2 DIP-8 ICs, 10 resistors, 7 electrolytic capacitors, 3 ceramic capacitors, 1 KY-038, 1 four-AA holder, 1 loudspeaker. No preview samples or invented parts.
+
+## Complete component placement table
+
+`Original` = electrical endpoints from `mounted` or original wire records; `Selected` = physical insertion holes (or off-board pose). Component polarity is preserved. Elevation is the body base/disc-center height above the insertion plane; tilt is radians.
+
+| ID | Type (value) | Original endpoints | Selected physical holes / pose | Elev. mm | Tilt rad | Rot | Lead span | Source |
+|---|---|---|---|---:|---:|---:|---:|---|
+| `c_1` | breadboard (—) | — | origin, Y = 0 backing underside | — | — | 0° | — | board |
+| `c_2` | lm386 (—) | byp=E10, g1=F9, g8=E9, gnd=F12, inn=F10, inp=F11, out=E12, vs=E11 | byp=E10, g1=F9, g8=E9, gnd=F12, inn=F10, inp=F11, out=E12, vs=E11 | 3 | 0 | 0° | — | fixed-dip |
+| `c_3` | opamp (—) | gnd=F28, n1=F26, n2=E27, out1=F25, out2=E26, p1=F27, p2=E28, vcc=E25 | gnd=F28, n1=F26, n2=E27, out1=F25, out2=E26, p1=F27, p2=E28, vcc=E25 | 3 | 0 | 0° | — | fixed-dip |
+| `c_9` | resistor (10 kΩ) | p1=tp_2, p2=B3 | p1=tp_2, p2=B3 | 2.4 | 0 | 90° | 12.76 mm | mounted |
+| `c_13` | resistor (10 kΩ) | p1=E3, p2=bn_1 | p1=E3, p2=bn_1 | 2.4 | 0 | 90° | 28.20 mm | wire-derived |
+| `c_16` | capacitor (10 µF) | neg=C3, pos=C2 | neg=C3, pos=C2 | 3 | 0.15 | 0° | — | wire-derived |
+| `c_18` | resistor (10 kΩ) | p1=H3, p2=bp_2 | p1=H3, p2=bp_2 | 5.2 | 0 | 90° | 12.76 mm | mounted |
+| `c_20` | snd_ky038 (—) | ao=G5, gnd=tn_4, vcc=tp_3 | ao=-, gnd=-, vcc=- | 3 | 0 | 0° | — | external-pose |
+| `c_27` | capacitor (10 µF) | neg=E5, pos=E4 | neg=E5, pos=E4 | 3 | 0 | 0° | — | mounted |
+| `c_28` | resistor (100 kΩ) | p1=H4, p2=bp_3 | p1=H4, p2=bp_3 | 2.4 | 0 | 90° | 12.76 mm | mounted |
+| `c_30` | resistor (47 kΩ) | p1=G26, p2=G25 | p1=G26, p2=J25 | 2.4 | 0 | 180° | 8.03 mm | equivalent-substitution |
+| `c_33` | resistor (1 kΩ) | p1=I30, p2=H26 | p1=I30, p2=H26 | 2.4 | 0 | 180° | 10.47 mm | wire-derived |
+| `c_36` | capacitor (10 µF) | neg=bn_28, pos=H30 | neg=bn_28, pos=H30 | 3 | 0 | 0° | — | wire-derived |
+| `c_39` | capacitor (10 µF) | neg=I21, pos=I25 | neg=I21, pos=I25 | 3 | 0 | 0° | — | wire-derived |
+| `c_41` | ceramic (unknown) | neg=F21, pos=F20 | neg=F21, pos=F20 | 5.4 | 0 | 0° | — | mounted |
+| `c_43` | resistor (47 kΩ) | p1=bp_19, p2=H20 | p1=bp_19, p2=H20 | 2.4 | 0 | 270° | 12.76 mm | mounted |
+| `c_44` | resistor (47 kΩ) | p1=G16, p2=G20 | p1=G16, p2=G20 | 2.4 | 0 | 0° | 10.16 mm | mounted |
+| `c_45` | ceramic (10 nF) | neg=J16, pos=J15 | neg=J16, pos=J15 | 5.4 | 0.08 | 0° | — | mounted |
+| `c_48` | resistor (10 kΩ) | p1=D27, p2=A26 | p1=D27, p2=A26 | 2.4 | 0 | 180° | 8.03 mm | wire-derived |
+| `c_49` | resistor (10 kΩ) | p1=B26, p2=bp_21 | p1=B26, p2=bp_25 | 5.4 | 0 | 180° | 33.04 mm | equivalent-substitution |
+| `c_54` | capacitor (10 µF) | neg=G11, pos=D26 | neg=-, pos=D26 | 3 | 0 | 0° | — | wire-derived |
+| `c_60` | ceramic (unknown) | neg=B11, pos=D9 | neg=A11, pos=A9 | 5.4 | 0 | 180° | — | equivalent-substitution |
+| `c_63` | capacitor (100 µF) | neg=A13, pos=A12 | neg=A13, pos=A12 | 3 | 0.13 | 0° | — | wire-derived |
+| `c_64` | capacitor (100 µF) | neg=C13, pos=C12 | neg=E13, pos=D12 | 5.2 | -0.13 | 0° | — | equivalent-substitution |
+| `c_65` | speaker (—) | neg=tn_19, pos=E13 | neg=-, pos=- | 3 | 0 | 0° | — | external-pose |
+| `c_70` | aa_holder (—) | neg=tn_1, pos=tp_1 | neg=-, pos=- | 3 | 0 | 90° | — | external-pose |
+
+## Equivalent-hole substitutions
+
+Every substitution preserves `terminalStripId()` (same column strip or same continuous rail) and is verified with `equivalentHoles()`; no connectivity is changed.
+
+| Subject | Original → Selected | Reason |
+|---|---|---|
+| `w_46.from` | J15 → F15 | Frees J15 shared by mounted `c_45.pos` and jumper `w_46`; column 15 lower strip. |
+| `w_66.to` | E13 → C13 | Frees E13 for `c_64.neg`; clears both 100 µF cans; column 13 upper strip. |
+| `c_30.p2` (`w_32.to`) | G25 → J25 | Original G26/G25 span 2.54 mm < 7.6 mm minimum; G26/J25 = 8.03 mm; column 25 lower strip; F26 (DIP pin) untouched. |
+| `c_49.p2` (`w_53.to`) | bp_21 → bp_25 | Moves resistor body clear of `c_39` 10 µF can; same continuous bp rail. |
+| `c_60.pos` (`w_62.to`) | D9 → A9 | Moves ceramic disc clear of `c_64` 100 µF can; column 9 upper strip. |
+| `c_60.neg` (`w_61.to`) | B11 → A11 | Same strip; balances disc at A9/A11 (5.08 mm). |
+| `c_64.pos` (`w_77.to`) | C12 → D12 | Staggers 100 µF can clear of `c_63`; column 12 upper strip. |
+| `c_64.neg` (`w_78.to`) | C13 → E13 | Staggers 100 µF can clear of `c_63`; column 13 upper strip. |
+
+## Known constraints resolved
+
+- **c_30:** G26/J25 = 8.032 mm ≥ 7.6 mm. Body clearance: 0.43 mm to `c_33`, 1.95 mm to `c_39`, and clear of the `c_3` DIP exclusion box. F26 is reserved by the DIP pin `c_3.n1`.
+- **c_63 / c_64:** original centers 5.08 mm apart with 6.3 mm cans overlap. Selected `c_63` A12/A13 (elevation 3 mm, tilt +0.13 rad) and `c_64` D12/E13 (elevation 5.2 mm, tilt -0.13 rad) give 7.62 mm center separation (1.32 mm clearance) and vertical clearance above the LM386 lid (base at Y = 14.7 mm vs. lid top 13.34 mm). Tilt alone cannot fix adjacent-column overlap because mid-height centers remain 5.08 mm apart.
+- **c_20:** H4–H7 preview anchors conflict with `c_28.H4` and would short unrelated strips. Off-board pose at (-10, 11.9, 38) mm clears the breadboard, battery holder and speaker. AO→G5, GND→tn_4, VCC→tp_3 via a 3-conductor insulated harness; DO insulated and open.
+- **c_27:** mounted E4/E5 retained; w_81 (E4→F5) and w_82 (E5→F4) flagged `c27-trough-crossing` for Stage 5 insulated over/under routing.
+- **c_54:** pos at D26; neg lead elevated and spliced to insulated extension `w_56` ending at G11 (40.16 mm span avoided as a radial body stretch). One additional physical conductor `ext_c_54_neg_lead` records the cap-lead-to-splice segment.
+- **c_45 / J15:** `c_45.pos` stays at mounted J15; `w_46` moved to F15, eliminating shared physical occupancy (J15 now single occupant).
+- **c_18 / c_13 / c_28:** `c_18` elevated 5.2 mm to clear the long resistor bodies of `c_13` and `c_28` vertically (0.36 mm gap).
+- **c_49:** B26 + bp_25 at elevation 5.4 mm clears `c_39` (3.90 mm horizontal) and passes over the `c_3` DIP lid (0.34 mm vertical).
+
+## Conductor classification (43 source wires + 1 extension)
+
+| Kind | Count | Traceability |
+|---|---:|---|
+| Breadboard jumpers | 10 | `j_w_12`, `j_w_17`, `j_w_29`, `j_w_46` (F15), `j_w_47`, `j_w_57`, `j_w_58`, `j_w_59`, `j_w_68`, `j_w_69` |
+| Direct component leads | 23 | `c_w_*` for mounted passives, DIP pins, and unmounted passives (including `c_54.pos`) |
+| External device cables | 4 | `c_65.pos`→C13, `c_65.neg`→tn_19, `c_70.pos`→tp_1, `c_70.neg`→tn_1 |
+| KY-038 harness | 3 | AO→G5 (`w_26`), G→tn_4 (`w_25`), +→tp_3 (`w_24`) |
+| Mounted component extensions | 2 | `c_27` w_81 E4→F5, w_82 E5→F4 (crossing group) |
+| Extensions | 2 | `c_w_56` (`c_54.neg`→G11) + additional `ext_c_54_neg_lead` (elevated cap lead splice) |
+| **Total physical conductors** | **44** | All 43 source wire IDs accounted for; +1 additional lead-splice extension |
+
+## Collision diagnostics
+
+`validatePlacement()` reports **0 errors and 0 warnings**: duplicate physical sockets and rail aliases, minimum resistor spans (≥7.6 mm), capacitor body clearance (0.3 mm margin), DIP exclusion boxes (9.66 × 6.34 × 3.84 mm + margin), KY-038 PCB/trimmer clearance, external-box/breadboard clearance, body-below-board, and finite anchors/transforms.
+
+Approximations: tilted-cylinder and capsule separations are sampled at 13 points along the body axis (1 mm steps); resistor bodies use the 6.32 mm envelope from `passives.ts`, electrolytics use radii 2.45/3.15 mm and heights 9/11.6 mm, ceramics use a 2.66 mm radius disc. Insulated harness/jumper mutual intersections are not checked (Stage 5 routing).
+
+## Electrical equivalence
+
+`electricalEquivalence()` independently reconstructs pin groups from the physical plan (breadboard strips/rails, selected direct holes, jumpers, harness, extensions) and compares exact pin memberships with `buildNetlist(circuitData)`: **63 pins, 0 mismatches**. No new shorts, no lost connections, no polarity reversals, no unintended joins to floating terminals.
+
+Pre-existing electrical design issues remain documented, not repaired: isolated `c_16.pos`, `c_18.p1`, `c_2.g1`, `c_2.byp`; unknown `c_41`/`c_60` capacitance; possible `c_27` electrolytic polarity uncertainty; `bp_*` is a ~3 V bias rail; KY-038 `do` unused.
+
+## Remaining uncertainties
+
+- Off-board module support for `c_20` (harness-suspended pose) and mechanical mounting of external cables are visual approximations; no stand or bracket is modeled.
+- `c_27` trough-crossing jumpers require insulated crossing geometry in Stage 5.
+- Long direct leads (`c_13` 28.20 mm, `c_49` 33.04 mm) are within the 45 mm feasibility threshold but should be formed with realistic bends in Stage 5.
+- The 0.34 mm vertical clearance between `c_49` and the `c_3` DIP lid, and 0.54 mm horizontal clearance between `c_60` and `c_63`, are tight; final wire/lead tubes may need local route refinement.
