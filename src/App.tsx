@@ -1,9 +1,11 @@
+import { Controls } from './components/Controls';
 import { CircuitCanvas } from './scene/CircuitCanvas';
 
 export function App() {
   return (
-    <main className="h-full w-full bg-slate-950">
-      <CircuitCanvas />
+    <main className="shell">
+      <div className="scene"><CircuitCanvas /></div>
+      <Controls />
     </main>
   );
 }
