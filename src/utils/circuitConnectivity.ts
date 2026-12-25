@@ -42,26 +42,29 @@ class UnionFind {
   }
 }
 
-const holeKey = (hole: string): string => `hole:${hole}`;
-const pinKey = (compId: string, pinId: string): string => `pin:${compId}:${pinId}`;
+export const holeKey = (hole: string): string => `hole:${hole}`;
+export const pinKey = (compId: string, pinId: string): string => `pin:${compId}:${pinId}`;
+
+const adjacentPairs = (rows: readonly string[]): [string, string][] =>
+  rows.slice(1).map((row, index) => [rows[index] ?? '', row]);
 
 /** Assumes standard continuous 30-column breadboard strips and rails. */
-export function buildNetlist(data: CircuitData): CircuitNet[] {
-  const uf = new UnionFind();
-
-  const adjacentPairs = (rows: readonly string[]): [string, string][] =>
-    rows.slice(1).map((row, index) => [rows[index] ?? '', row]);
-
+export function connectBreadboardStrips(union: (a: string, b: string) => void): void {
   for (let col = 1; col <= BREADBOARD_SPEC.columns; col += 1) {
     const c = String(col);
-    for (const [a, b] of adjacentPairs(MAIN_UPPER)) uf.union(holeKey(`${a}${c}`), holeKey(`${b}${c}`));
-    for (const [a, b] of adjacentPairs(MAIN_LOWER)) uf.union(holeKey(`${a}${c}`), holeKey(`${b}${c}`));
+    for (const [a, b] of adjacentPairs(MAIN_UPPER)) union(holeKey(`${a}${c}`), holeKey(`${b}${c}`));
+    for (const [a, b] of adjacentPairs(MAIN_LOWER)) union(holeKey(`${a}${c}`), holeKey(`${b}${c}`));
   }
   for (const rail of RAILS) {
     for (let col = 2; col <= BREADBOARD_SPEC.columns; col += 1) {
-      uf.union(holeKey(`${rail}_${String(col - 1)}`), holeKey(`${rail}_${String(col)}`));
+      union(holeKey(`${rail}_${String(col - 1)}`), holeKey(`${rail}_${String(col)}`));
     }
   }
+}
+
+export function buildNetlist(data: CircuitData): CircuitNet[] {
+  const uf = new UnionFind();
+  connectBreadboardStrips((a, b) => { uf.union(a, b); });
 
   const endpoint = (compId: string, pinId: string): string =>
     compId === 'c_1' ? holeKey(pinId) : pinKey(compId, pinId);
